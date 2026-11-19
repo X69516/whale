@@ -15,6 +15,9 @@ pub mod codec;
 pub mod constants;
 
 pub use codec::{decode, encode};
+pub mod framing;
+
+pub use framing::FrameDecoder;
 
 /// Current Whale protocol version.
 pub const PROTOCOL_VERSION: u16 = 1;
