@@ -147,6 +147,9 @@ dependencies = [
  "tokio",
  "tracing",
  "tracing-subscriber",
+ "whale-audit",
+ "whale-config",
+ "whale-core",
  "whale-tcp",
 ]
 
@@ -193,6 +196,9 @@ dependencies = [
  "tokio",
  "tracing",
  "tracing-subscriber",
+ "whale-audit",
+ "whale-config",
+ "whale-core",
 ]
 
 [[package]]
@@ -215,6 +221,26 @@ dependencies = [
  "proc-macro2",
  "quote",
  "unicode-ident",
+]
+
+[[package]]
+name = "thiserror"
+version = "2.0.21"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "09e52cb86a36cede5cb101bf8908837b3e4c6e5e59fe7fd85c23fb56200d189e"
+dependencies = [
+ "thiserror-impl",
+]
+
+[[package]]
+name = "thiserror-impl"
+version = "2.0.21"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "fe5197923287db20a58125f0bc85c062f7f2c892de97b18c356f9efb14b28524"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "syn 3.0.10",
 ]
 
 [[package]]
@@ -335,6 +361,9 @@ checksum = "ccf3ec651a847eb01de73ccad15eb7d99f80485de043efb2f370cd654f4ea44b"
 [[package]]
 name = "whale-audit"
 version = "0.1.0"
+dependencies = [
+ "whale-core",
+]
 
 [[package]]
 name = "whale-cli"
@@ -343,6 +372,9 @@ version = "0.1.0"
 [[package]]
 name = "whale-config"
 version = "0.1.0"
+dependencies = [
+ "whale-core",
+]
 
 [[package]]
 name = "whale-core"
@@ -355,10 +387,19 @@ version = "0.1.0"
 [[package]]
 name = "whale-identity"
 version = "0.1.0"
+dependencies = [
+ "thiserror",
+ "whale-core",
+]
 
 [[package]]
 name = "whale-ipc"
 version = "0.1.0"
+dependencies = [
+ "thiserror",
+ "tokio",
+ "whale-protocol",
+]
 
 [[package]]
 name = "whale-policy"
@@ -367,6 +408,9 @@ version = "0.1.0"
 [[package]]
 name = "whale-protocol"
 version = "0.1.0"
+dependencies = [
+ "whale-core",
+]
 
 [[package]]
 name = "whale-router"

@@ -1,4 +1,15 @@
-//! whale-protocol
-//!
-//! This crate is reserved for future implementation.
-//! Currently part of the Whale v0.1 workspace foundation.
+#![forbid(unsafe_code)]
+#![deny(missing_debug_implementations)]
+
+pub mod error;
+pub mod header;
+pub mod kind;
+pub mod message;
+
+pub use error::ProtocolError;
+pub use header::MessageHeader;
+pub use kind::MessageKind;
+pub use message::ProtocolMessage;
+
+/// Current Whale protocol version.
+pub const PROTOCOL_VERSION: u16 = 1;
