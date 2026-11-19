@@ -9,6 +9,7 @@ use tokio::{
 
 use crate::{connection::TcpConnection, limits::TcpLimits};
 
+#[derive(Debug)]
 pub struct TcpServer {
     listener: TcpListener,
     limits: TcpLimits,
