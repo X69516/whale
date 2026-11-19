@@ -24,6 +24,10 @@ impl TcpServer {
         Ok(Self { listener, limits })
     }
 
+    pub fn local_addr(&self) -> io::Result<std::net::SocketAddr> {
+        self.listener.local_addr()
+    }
+
     pub async fn run<F, Fut>(
         self,
         mut shutdown: watch::Receiver<bool>,

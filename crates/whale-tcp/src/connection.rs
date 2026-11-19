@@ -1,8 +1,6 @@
-use std::io;
-use tokio::{
-    io::AsyncReadExt,
-    net::TcpStream,
-};
+use std::{collections::VecDeque, io};
+
+use tokio::{io::AsyncReadExt, net::TcpStream};
 
 use whale_protocol::{FrameDecoder, ProtocolError, ProtocolMessage};
 
@@ -10,11 +8,16 @@ use whale_protocol::{FrameDecoder, ProtocolError, ProtocolMessage};
 pub struct TcpConnection {
     stream: TcpStream,
     peer: std::net::SocketAddr,
+    pending: VecDeque<ProtocolMessage>,
 }
 
 impl TcpConnection {
     pub(crate) fn new(stream: TcpStream, peer: std::net::SocketAddr) -> Self {
-        Self { stream, peer }
+        Self {
+            stream,
+            peer,
+            pending: VecDeque::new(),
+        }
     }
 
     pub fn peer_addr(&self) -> std::net::SocketAddr {
@@ -25,6 +28,10 @@ impl TcpConnection {
         &mut self,
         decoder: &mut FrameDecoder,
     ) -> Result<ProtocolMessage, ConnectionError> {
+        if let Some(message) = self.pending.pop_front() {
+            return Ok(message);
+        }
+
         let mut buffer = [0u8; 4096];
 
         loop {
@@ -38,7 +45,9 @@ impl TcpConnection {
                 .feed(&buffer[..read])
                 .map_err(ConnectionError::Protocol)?;
 
-            if let Some(message) = messages.into_iter().next() {
+            self.pending.extend(messages);
+
+            if let Some(message) = self.pending.pop_front() {
                 return Ok(message);
             }
         }
