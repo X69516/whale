@@ -3,10 +3,12 @@ use std::fmt;
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ProtocolError {
     UnsupportedVersion { received: u16, supported: u16 },
-
     InvalidMessage(&'static str),
-
     EmptyPayload,
+    PayloadTooLarge { actual: usize, maximum: usize },
+    InvalidMagic,
+    InvalidMessageKind(u8),
+    TruncatedFrame,
 }
 
 impl fmt::Display for ProtocolError {
@@ -21,14 +23,20 @@ impl fmt::Display for ProtocolError {
                     "unsupported protocol version: received {received}, supported {supported}"
                 )
             }
-
             Self::InvalidMessage(reason) => {
                 write!(f, "invalid protocol message: {reason}")
             }
-
             Self::EmptyPayload => {
                 write!(f, "protocol message payload cannot be empty")
             }
+            Self::PayloadTooLarge { actual, maximum } => {
+                write!(f, "payload too large: {actual} bytes, maximum {maximum}")
+            }
+            Self::InvalidMagic => write!(f, "invalid protocol magic bytes"),
+            Self::InvalidMessageKind(kind) => {
+                write!(f, "unknown protocol message kind: {kind}")
+            }
+            Self::TruncatedFrame => write!(f, "protocol frame is truncated"),
         }
     }
 }

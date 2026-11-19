@@ -11,5 +11,10 @@ pub use header::MessageHeader;
 pub use kind::MessageKind;
 pub use message::ProtocolMessage;
 
+pub mod codec;
+pub mod constants;
+
+pub use codec::{decode, encode};
+
 /// Current Whale protocol version.
 pub const PROTOCOL_VERSION: u16 = 1;
