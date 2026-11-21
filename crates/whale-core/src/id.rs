@@ -1,4 +1,3 @@
-
 use std::fmt;
 use std::num::NonZeroU64;
 
@@ -20,8 +19,7 @@ impl TryFrom<u64> for ComponentId {
     type Error = &'static str;
 
     fn try_from(value: u64) -> Result<Self, Self::Error> {
-        let value = NonZeroU64::new(value)
-            .ok_or("component ID cannot be zero")?;
+        let value = NonZeroU64::new(value).ok_or("component ID cannot be zero")?;
 
         Ok(Self(value))
     }
@@ -57,4 +55,3 @@ mod tests {
         assert_eq!(id, copied);
     }
 }
-

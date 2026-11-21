@@ -1,4 +1,3 @@
-
 /// Current Whale release version.
 pub const WHALE_VERSION: &str = env!("CARGO_PKG_VERSION");
 
@@ -6,4 +5,3 @@ pub const WHALE_VERSION: &str = env!("CARGO_PKG_VERSION");
 ///
 /// This is independent of the application release version.
 pub const PROTOCOL_VERSION: u16 = 1;
-
