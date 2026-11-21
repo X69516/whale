@@ -1,13 +1,14 @@
+use std::net::SocketAddr;
 use std::time::Duration;
 
 use crate::{
     error::ConfigError,
-    validation::{validate_non_empty, validate_range},
+    validation::{validate_duration, validate_non_empty, validate_range},
 };
 
 #[derive(Debug, Clone)]
 pub struct ServerConfig {
-    pub listen_address: String,
+    pub listen_addr: String,
     pub max_connections: usize,
     pub connection_timeout: Duration,
     pub shutdown_timeout: Duration,
@@ -16,35 +17,40 @@ pub struct ServerConfig {
 impl Default for ServerConfig {
     fn default() -> Self {
         Self {
-            listen_address: "127.0.0.1:8080".to_owned(),
+            listen_addr: "127.0.0.1:8080".to_string(),
             max_connections: 1024,
             connection_timeout: Duration::from_secs(30),
-            shutdown_timeout: Duration::from_secs(10),
+            shutdown_timeout: Duration::from_secs(30),
         }
     }
 }
 
 impl ServerConfig {
     pub fn validate(&self) -> Result<(), ConfigError> {
-        validate_non_empty("listen_address", &self.listen_address)?;
+        validate_non_empty("listen_addr", &self.listen_addr)?;
 
-        self.listen_address
-            .parse::<std::net::SocketAddr>()
+        self.listen_addr
+            .parse::<SocketAddr>()
             .map_err(|_| ConfigError::InvalidValue {
-                field: "listen_address",
-                reason: "expected a valid socket address",
+                field: "listen_addr",
+                reason: "invalid socket address",
             })?;
 
-        validate_range("max_connections", self.max_connections as u64, 1, 65_535)?;
+        validate_range("max_connections", self.max_connections as u64, 1, 100_000)?;
 
-        validate_range(
+        validate_duration(
             "connection_timeout",
-            self.connection_timeout.as_secs(),
-            1,
-            3600,
+            self.connection_timeout,
+            Duration::from_secs(1),
+            Duration::from_secs(3600),
         )?;
 
-        validate_range("shutdown_timeout", self.shutdown_timeout.as_secs(), 1, 300)?;
+        validate_duration(
+            "shutdown_timeout",
+            self.shutdown_timeout,
+            Duration::from_secs(1),
+            Duration::from_secs(300),
+        )?;
 
         Ok(())
     }
@@ -62,8 +68,8 @@ mod tests {
     #[test]
     fn rejects_invalid_address() {
         let config = ServerConfig {
-            listen_address: "invalid-address".to_owned(),
-            ..Default::default()
+            listen_addr: "invalid-address".to_string(),
+            ..ServerConfig::default()
         };
 
         assert!(config.validate().is_err());
@@ -73,7 +79,27 @@ mod tests {
     fn rejects_zero_connections() {
         let config = ServerConfig {
             max_connections: 0,
-            ..Default::default()
+            ..ServerConfig::default()
+        };
+
+        assert!(config.validate().is_err());
+    }
+
+    #[test]
+    fn rejects_zero_connection_timeout() {
+        let config = ServerConfig {
+            connection_timeout: Duration::ZERO,
+            ..ServerConfig::default()
+        };
+
+        assert!(config.validate().is_err());
+    }
+
+    #[test]
+    fn rejects_zero_shutdown_timeout() {
+        let config = ServerConfig {
+            shutdown_timeout: Duration::ZERO,
+            ..ServerConfig::default()
         };
 
         assert!(config.validate().is_err());
