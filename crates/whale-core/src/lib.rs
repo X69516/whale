@@ -7,6 +7,7 @@ pub mod id;
 pub mod lifecycle;
 pub mod version;
 
+pub use component::Component;
 pub use error::{ErrorCode, WhaleError, WhaleResult};
 pub use id::ComponentId;
 pub use lifecycle::{ComponentLifecycle, LifecycleState};

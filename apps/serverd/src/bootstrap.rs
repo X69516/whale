@@ -1,59 +1,84 @@
-use whale_config::ServerConfig;
+use std::time::Duration;
+
+use tokio::sync::watch;
+use whale_config::WhaleConfig;
+use whale_core::{Component, ComponentId, LifecycleState};
 use whale_tcp::{TcpLimits, TcpServer};
 
 pub async fn run() -> anyhow::Result<()> {
-    let config = ServerConfig {
-        listen_address: std::env::var("WHALE_LISTEN_ADDR")
-            .unwrap_or_else(|_| "127.0.0.1:8080".to_owned()),
-        ..ServerConfig::default()
-    };
-
+    // 1. Load and validate the root configuration.
+    let config = WhaleConfig::new();
     config.validate()?;
 
+    let server_config = &config.server;
+
+    // 2. Initialize the server component.
+    let component_id = ComponentId::try_from(1_u64).map_err(anyhow::Error::msg)?;
+
+    let mut component = Component::new(component_id, "serverd");
+
+    // 3. Build TCP limits.
     let limits = TcpLimits {
-        max_connections: config.max_connections,
-        connection_timeout: config.connection_timeout,
-        shutdown_timeout: config.shutdown_timeout,
+        max_connections: server_config.max_connections,
+        connection_timeout: server_config.connection_timeout,
+        shutdown_timeout: server_config.shutdown_timeout,
     };
 
-    let server = TcpServer::bind(&config.listen_address, limits).await?;
+    // 4. Bind TCP listener.
+    let server = TcpServer::bind(&server_config.listen_addr, limits).await?;
+
+    component.transition(LifecycleState::Ready)?;
 
     tracing::info!(
-        address = %config.listen_address,
-        max_connections = config.max_connections,
-        "Whale server listening"
+        address = %server_config.listen_addr,
+        max_connections = server_config.max_connections,
+        "Whale server started"
     );
 
-    let (shutdown_tx, shutdown_rx) = tokio::sync::watch::channel(false);
+    // 5. Initialize graceful shutdown.
+    let (shutdown_tx, shutdown_rx) = watch::channel(false);
 
     let mut server_task = tokio::spawn(async move {
         server
             .run(shutdown_rx, |connection| async move {
-                tracing::info!(
-                    peer = %connection.peer_addr(),
-                    "TCP connection accepted"
-                );
-
+                // HTTP processing will be implemented in whale-http.
+                drop(connection);
                 Ok(())
             })
             .await
     });
 
+    // 6. Wait for shutdown signal or server termination.
     tokio::select! {
         result = &mut server_task => {
             result??;
         }
 
-        signal = crate::shutdown::wait_for_signal() => {
-            signal?;
-
+        _ = crate::shutdown::wait_for_signal() => {
             tracing::info!("Shutdown requested");
 
             let _ = shutdown_tx.send(true);
 
-            server_task.await??;
+            tokio::select! {
+                result = &mut server_task => {
+                    result??;
+                }
+
+                _ = tokio::time::sleep(
+                    server_config.shutdown_timeout + Duration::from_secs(1)
+                ) => {
+                    tracing::warn!("Shutdown timed out");
+
+                    server_task.abort();
+                    let _ = server_task.await;
+                }
+            }
         }
     }
+
+    // 7. Complete component lifecycle.
+    component.transition(LifecycleState::ShuttingDown)?;
+    component.transition(LifecycleState::Stopped)?;
 
     tracing::info!("Whale server stopped");
 

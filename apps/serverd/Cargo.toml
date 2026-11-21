@@ -14,3 +14,6 @@ tracing-subscriber.workspace = true
 
 whale-tcp = { path = "../../crates/whale-tcp" }
 whale-config = { path = "../../crates/whale-config" }
+
+whale-core = { path = "../../crates/whale-core" }
+whale-audit = { path = "../../crates/whale-audit" }
