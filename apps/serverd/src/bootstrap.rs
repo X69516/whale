@@ -3,6 +3,9 @@ use std::time::Duration;
 use tokio::sync::watch;
 use whale_config::WhaleConfig;
 use whale_core::{Component, ComponentId, LifecycleState};
+use whale_http::{
+    HttpError, HttpLimits, HttpResponse, Method, StatusCode, read_request, write_response,
+};
 use whale_tcp::{TcpLimits, TcpServer};
 
 pub async fn run(config: WhaleConfig) -> anyhow::Result<()> {
@@ -35,15 +38,47 @@ pub async fn run(config: WhaleConfig) -> anyhow::Result<()> {
         "Whale server started"
     );
 
-    // 5. Initialize graceful shutdown.
+    // 4. Initialize graceful shutdown.
     let (shutdown_tx, shutdown_rx) = watch::channel(false);
+    let http_limits = HttpLimits {
+        request_timeout: server_config.connection_timeout,
+        ..HttpLimits::default()
+    };
 
     let mut server_task = tokio::spawn(async move {
         server
-            .run(shutdown_rx, |connection| async move {
-                // HTTP processing will be implemented in whale-http.
-                drop(connection);
-                Ok(())
+            .run(shutdown_rx, move |mut connection| {
+                let http_limits = http_limits.clone();
+
+                async move {
+                    let response = match read_request(connection.stream_mut(), &http_limits).await {
+                        Ok(request) => match (request.method, request.path()) {
+                            (Method::Get, "/health") => {
+                                HttpResponse::text(StatusCode::OK, b"ok\n".to_vec())
+                            }
+                            (Method::Get, "/") => {
+                                HttpResponse::text(StatusCode::OK, b"whale\n".to_vec())
+                            }
+                            (Method::Head, "/health" | "/") => HttpResponse::new(StatusCode::OK),
+                            (Method::Head, _) => HttpResponse::new(StatusCode::NOT_FOUND),
+                            _ => HttpResponse::text(StatusCode::NOT_FOUND, b"not found\n".to_vec()),
+                        },
+                        Err(HttpError::ConnectionClosed) => return Ok(()),
+                        Err(error) => {
+                            tracing::debug!(error = %error, "Rejected malformed or limited HTTP request");
+                            HttpResponse::text(
+                                error.status_code(),
+                                format!("{}\n", error.status_code()).into_bytes(),
+                            )
+                        }
+                    };
+
+                    if let Err(error) = write_response(connection.stream_mut(), &response).await {
+                        tracing::debug!(error = %error, "Failed to write HTTP response");
+                    }
+
+                    Ok(())
+                }
             })
             .await
     });
