@@ -629,6 +629,10 @@ dependencies = [
 [[package]]
 name = "whale-cli"
 version = "0.1.0"
+dependencies = [
+ "whale-config",
+ "whale-sandbox",
+]
 
 [[package]]
 name = "whale-config"

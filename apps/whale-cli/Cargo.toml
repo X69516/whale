@@ -1,10 +1,10 @@
-
-
 [package]
 name = "whale-cli"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
+description = "Operational CLI for Whale configuration and isolation diagnostics"
 
 [dependencies]
-
+whale-config = { path = "../../crates/whale-config" }
+whale-sandbox = { path = "../../crates/whale-sandbox" }
