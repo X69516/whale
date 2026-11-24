@@ -8,6 +8,21 @@ pub enum LogFormat {
     Json,
 }
 
+impl LogFormat {
+    /// Parses a log format name (`pretty`, `compact`, or `json`).
+    pub fn parse(value: &str) -> Result<Self, ConfigError> {
+        match value.trim().to_ascii_lowercase().as_str() {
+            "pretty" => Ok(Self::Pretty),
+            "compact" => Ok(Self::Compact),
+            "json" => Ok(Self::Json),
+            _ => Err(ConfigError::InvalidValue {
+                field: "logging.format",
+                reason: "unsupported log format (expected pretty, compact, or json)",
+            }),
+        }
+    }
+}
+
 #[derive(Debug, Clone)]
 pub struct LogConfig {
     pub level: String,
@@ -70,5 +85,13 @@ mod tests {
 
             assert!(config.validate().is_ok());
         }
+    }
+
+    #[test]
+    fn parses_supported_log_formats() {
+        assert_eq!(LogFormat::parse("pretty").unwrap(), LogFormat::Pretty);
+        assert_eq!(LogFormat::parse("COMPACT").unwrap(), LogFormat::Compact);
+        assert_eq!(LogFormat::parse(" json ").unwrap(), LogFormat::Json);
+        assert!(LogFormat::parse("xml").is_err());
     }
 }

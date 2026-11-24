@@ -7,12 +7,13 @@ use whale_config::WhaleConfig;
 
 #[tokio::main]
 async fn main() -> ExitCode {
-    let config = WhaleConfig::new();
-
-    if let Err(error) = config.validate() {
-        eprintln!("supervisord: invalid configuration: {error}");
-        return ExitCode::FAILURE;
-    }
+    let config = match WhaleConfig::from_env() {
+        Ok(config) => config,
+        Err(error) => {
+            eprintln!("supervisord: invalid configuration: {error}");
+            return ExitCode::FAILURE;
+        }
+    };
 
     if let Err(error) = whale_logging::init(&config.logging) {
         eprintln!("supervisord: logging initialization failed: {error}");
