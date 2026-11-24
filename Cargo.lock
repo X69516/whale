@@ -349,6 +349,7 @@ dependencies = [
  "whale-policy",
  "whale-router",
  "whale-tcp",
+ "whale-tls",
 ]
 
 [[package]]

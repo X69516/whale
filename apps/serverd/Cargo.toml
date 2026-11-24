@@ -12,6 +12,7 @@ anyhow.workspace = true
 tracing.workspace = true
 
 whale-tcp = { path = "../../crates/whale-tcp" }
+whale-tls = { path = "../../crates/whale-tls" }
 whale-http = { path = "../../crates/whale-http" }
 whale-config = { path = "../../crates/whale-config" }
 whale-core = { path = "../../crates/whale-core" }

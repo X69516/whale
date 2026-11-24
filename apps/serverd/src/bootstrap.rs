@@ -1,6 +1,9 @@
-use std::{sync::Arc, time::Duration};
+use std::{path::PathBuf, sync::Arc, time::Duration};
 
-use tokio::sync::watch;
+use tokio::{
+    io::{AsyncRead, AsyncWrite},
+    sync::watch,
+};
 use whale_audit::{AuditError, AuditEvent, AuditRecorder, AuditSink, AuditSource};
 use whale_config::WhaleConfig;
 use whale_core::{Component, ComponentId, LifecycleState};
@@ -13,6 +16,7 @@ use whale_router::{
     Capability, CapabilitySet, RequestContext, Route, RouteMatcher, RouteOutcome, Router,
 };
 use whale_tcp::{TcpLimits, TcpServer};
+use whale_tls::{TlsAcceptor, TlsConfig};
 
 #[derive(Debug)]
 struct TracingAuditSink;
@@ -89,6 +93,65 @@ fn build_router_and_policy() -> anyhow::Result<(Router, PolicyEngine)> {
     Ok((router, policy))
 }
 
+async fn handle_http_stream<S, A>(
+    mut stream: S,
+    http_limits: &HttpLimits,
+    router: &Router,
+    policy: &PolicyEngine,
+    audit: &AuditRecorder<A>,
+    audit_source: AuditSource,
+) where
+    S: AsyncRead + AsyncWrite + Unpin,
+    A: AuditSink,
+{
+    let response = match read_request(&mut stream, http_limits).await {
+        Ok(request) => {
+            let capabilities = CapabilitySet::public_defaults();
+            let ctx = RequestContext::new(
+                &Subject::Anonymous,
+                CredentialMetadata::new(CredentialKind::None),
+                &capabilities,
+            );
+
+            match router.authorize(&request, &ctx, policy, audit, audit_source) {
+                RouteOutcome::Allowed { route_id, .. } => {
+                    match (request.method, route_id.as_str()) {
+                        (Method::Head, _) => HttpResponse::new(StatusCode::OK),
+                        (_, "health-get") => HttpResponse::text(StatusCode::OK, b"ok\n".to_vec()),
+                        _ => HttpResponse::text(StatusCode::OK, b"whale\n".to_vec()),
+                    }
+                }
+                RouteOutcome::Denied { status, reason, .. } => {
+                    if request.method == Method::Head {
+                        HttpResponse::new(status)
+                    } else {
+                        HttpResponse::text(status, format!("{reason}\n").into_bytes())
+                    }
+                }
+                RouteOutcome::NotFound => {
+                    if request.method == Method::Head {
+                        HttpResponse::new(StatusCode::NOT_FOUND)
+                    } else {
+                        HttpResponse::text(StatusCode::NOT_FOUND, b"not found\n".to_vec())
+                    }
+                }
+            }
+        }
+        Err(HttpError::ConnectionClosed) => return,
+        Err(error) => {
+            tracing::debug!(error = %error, "Rejected malformed or limited HTTP request");
+            HttpResponse::text(
+                error.status_code(),
+                format!("{}\n", error.status_code()).into_bytes(),
+            )
+        }
+    };
+
+    if let Err(error) = write_response(&mut stream, &response).await {
+        tracing::debug!(error = %error, "Failed to write HTTP response");
+    }
+}
+
 pub async fn run(config: WhaleConfig) -> anyhow::Result<()> {
     config.validate()?;
 
@@ -105,7 +168,21 @@ pub async fn run(config: WhaleConfig) -> anyhow::Result<()> {
     let audit = Arc::new(AuditRecorder::new(TracingAuditSink));
     let audit_source = AuditSource::new(component_id);
 
-    // 3. Build TCP limits and bind TCP listener.
+    // 3. Configure optional TLS acceptor.
+    let tls_acceptor = match (&server_config.tls_cert_path, &server_config.tls_key_path) {
+        (Some(cert), Some(key)) => {
+            let tls_config = TlsConfig {
+                cert_path: PathBuf::from(cert),
+                key_path: PathBuf::from(key),
+                handshake_timeout: server_config.connection_timeout,
+                ..TlsConfig::default()
+            };
+            Some(Arc::new(TlsAcceptor::from_config(&tls_config)?))
+        }
+        _ => None,
+    };
+
+    // 4. Build TCP limits and bind TCP listener.
     let limits = TcpLimits {
         max_connections: server_config.max_connections,
         connection_timeout: server_config.connection_timeout,
@@ -121,11 +198,12 @@ pub async fn run(config: WhaleConfig) -> anyhow::Result<()> {
     tracing::info!(
         address = %server_config.listen_addr,
         max_connections = server_config.max_connections,
+        tls_enabled = tls_acceptor.is_some(),
         routes = router.len(),
         "Whale server started"
     );
 
-    // 4. Initialize graceful shutdown.
+    // 5. Initialize graceful shutdown.
     let (shutdown_tx, shutdown_rx) = watch::channel(false);
     let http_limits = HttpLimits {
         request_timeout: server_config.connection_timeout,
@@ -134,63 +212,43 @@ pub async fn run(config: WhaleConfig) -> anyhow::Result<()> {
 
     let mut server_task = tokio::spawn(async move {
         server
-            .run(shutdown_rx, move |mut connection| {
+            .run(shutdown_rx, move |connection| {
                 let http_limits = http_limits.clone();
                 let router = Arc::clone(&router);
                 let policy = Arc::clone(&policy);
                 let audit = Arc::clone(&audit);
+                let tls_acceptor = tls_acceptor.clone();
 
                 async move {
-                    let response = match read_request(connection.stream_mut(), &http_limits).await {
-                        Ok(request) => {
-                            let capabilities = CapabilitySet::public_defaults();
-                            let ctx = RequestContext::new(
-                                &Subject::Anonymous,
-                                CredentialMetadata::new(CredentialKind::None),
-                                &capabilities,
-                            );
+                    let stream = connection.into_stream();
 
-                            match router.authorize(&request, &ctx, &policy, &audit, audit_source) {
-                                RouteOutcome::Allowed { route_id, .. } => {
-                                    match (request.method, route_id.as_str()) {
-                                        (Method::Head, _) => HttpResponse::new(StatusCode::OK),
-                                        (_, "health-get") => {
-                                            HttpResponse::text(StatusCode::OK, b"ok\n".to_vec())
-                                        }
-                                        _ => HttpResponse::text(StatusCode::OK, b"whale\n".to_vec()),
-                                    }
-                                }
-                                RouteOutcome::Denied { status, reason, .. } => {
-                                    if request.method == Method::Head {
-                                        HttpResponse::new(status)
-                                    } else {
-                                        HttpResponse::text(status, format!("{reason}\n").into_bytes())
-                                    }
-                                }
-                                RouteOutcome::NotFound => {
-                                    if request.method == Method::Head {
-                                        HttpResponse::new(StatusCode::NOT_FOUND)
-                                    } else {
-                                        HttpResponse::text(
-                                            StatusCode::NOT_FOUND,
-                                            b"not found\n".to_vec(),
-                                        )
-                                    }
-                                }
+                    if let Some(acceptor) = tls_acceptor {
+                        match acceptor.accept(stream).await {
+                            Ok(tls_stream) => {
+                                handle_http_stream(
+                                    tls_stream,
+                                    &http_limits,
+                                    &router,
+                                    &policy,
+                                    &audit,
+                                    audit_source,
+                                )
+                                .await;
+                            }
+                            Err(error) => {
+                                tracing::debug!(error = %error, "TLS handshake failed");
                             }
                         }
-                        Err(HttpError::ConnectionClosed) => return Ok(()),
-                        Err(error) => {
-                            tracing::debug!(error = %error, "Rejected malformed or limited HTTP request");
-                            HttpResponse::text(
-                                error.status_code(),
-                                format!("{}\n", error.status_code()).into_bytes(),
-                            )
-                        }
-                    };
-
-                    if let Err(error) = write_response(connection.stream_mut(), &response).await {
-                        tracing::debug!(error = %error, "Failed to write HTTP response");
+                    } else {
+                        handle_http_stream(
+                            stream,
+                            &http_limits,
+                            &router,
+                            &policy,
+                            &audit,
+                            audit_source,
+                        )
+                        .await;
                     }
 
                     Ok(())
@@ -199,7 +257,7 @@ pub async fn run(config: WhaleConfig) -> anyhow::Result<()> {
             .await
     });
 
-    // 5. Wait for shutdown signal or server termination.
+    // 6. Wait for shutdown signal or server termination.
     tokio::select! {
         result = &mut server_task => {
             result??;
@@ -227,7 +285,7 @@ pub async fn run(config: WhaleConfig) -> anyhow::Result<()> {
         }
     }
 
-    // 6. Complete component lifecycle.
+    // 7. Complete component lifecycle.
     component.transition(LifecycleState::ShuttingDown)?;
     component.transition(LifecycleState::Stopped)?;
 

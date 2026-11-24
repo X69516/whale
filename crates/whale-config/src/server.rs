@@ -12,6 +12,8 @@ pub struct ServerConfig {
     pub max_connections: usize,
     pub connection_timeout: Duration,
     pub shutdown_timeout: Duration,
+    pub tls_cert_path: Option<String>,
+    pub tls_key_path: Option<String>,
 }
 
 impl Default for ServerConfig {
@@ -21,6 +23,8 @@ impl Default for ServerConfig {
             max_connections: 1024,
             connection_timeout: Duration::from_secs(30),
             shutdown_timeout: Duration::from_secs(30),
+            tls_cert_path: None,
+            tls_key_path: None,
         }
     }
 }
@@ -51,6 +55,24 @@ impl ServerConfig {
             Duration::from_secs(1),
             Duration::from_secs(300),
         )?;
+
+        match (&self.tls_cert_path, &self.tls_key_path) {
+            (Some(cert), Some(key)) => {
+                validate_non_empty("tls_cert_path", cert)?;
+                validate_non_empty("tls_key_path", key)?;
+            }
+            (Some(_), None) => {
+                return Err(ConfigError::MissingValue {
+                    field: "tls_key_path",
+                });
+            }
+            (None, Some(_)) => {
+                return Err(ConfigError::MissingValue {
+                    field: "tls_cert_path",
+                });
+            }
+            (None, None) => {}
+        }
 
         Ok(())
     }
@@ -103,5 +125,21 @@ mod tests {
         };
 
         assert!(config.validate().is_err());
+    }
+
+    #[test]
+    fn rejects_partial_tls_configuration() {
+        let only_cert = ServerConfig {
+            tls_cert_path: Some("/etc/whale/cert.pem".to_string()),
+            ..ServerConfig::default()
+        };
+        assert!(only_cert.validate().is_err());
+
+        let both = ServerConfig {
+            tls_cert_path: Some("/etc/whale/cert.pem".to_string()),
+            tls_key_path: Some("/etc/whale/key.pem".to_string()),
+            ..ServerConfig::default()
+        };
+        assert!(both.validate().is_ok());
     }
 }

@@ -35,6 +35,8 @@ impl WhaleConfig {
     /// Supported variables:
     /// - `WHALE_LISTEN_ADDR`
     /// - `WHALE_MAX_CONNECTIONS`
+    /// - `WHALE_TLS_CERT_PATH`
+    /// - `WHALE_TLS_KEY_PATH`
     /// - `WHALE_LOG_LEVEL`
     /// - `WHALE_LOG_FORMAT`
     pub fn from_env() -> Result<Self, ConfigError> {
@@ -60,6 +62,14 @@ impl WhaleConfig {
                         field: "server.max_connections",
                         reason: "expected positive integer in WHALE_MAX_CONNECTIONS",
                     })?;
+        }
+
+        if let Some(cert_path) = get_var("WHALE_TLS_CERT_PATH") {
+            config.server.tls_cert_path = Some(cert_path);
+        }
+
+        if let Some(key_path) = get_var("WHALE_TLS_KEY_PATH") {
+            config.server.tls_key_path = Some(key_path);
         }
 
         if let Some(level) = get_var("WHALE_LOG_LEVEL") {
