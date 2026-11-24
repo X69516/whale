@@ -8,6 +8,8 @@ pub enum ProtocolError {
     PayloadTooLarge { actual: usize, maximum: usize },
     InvalidMagic,
     InvalidMessageKind(u8),
+    DisallowedMessageKind(u8),
+    UnexpectedSender { expected: u64, actual: u64 },
     TruncatedFrame,
 }
 
@@ -35,6 +37,15 @@ impl fmt::Display for ProtocolError {
             Self::InvalidMagic => write!(f, "invalid protocol magic bytes"),
             Self::InvalidMessageKind(kind) => {
                 write!(f, "unknown protocol message kind: {kind}")
+            }
+            Self::DisallowedMessageKind(kind) => {
+                write!(f, "protocol message kind {kind} is not permitted")
+            }
+            Self::UnexpectedSender { expected, actual } => {
+                write!(
+                    f,
+                    "unexpected message sender: expected {expected}, got {actual}"
+                )
             }
             Self::TruncatedFrame => write!(f, "protocol frame is truncated"),
         }

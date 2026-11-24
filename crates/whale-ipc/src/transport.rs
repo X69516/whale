@@ -1,11 +1,14 @@
 #[cfg(unix)]
+use std::path::Path;
+
+#[cfg(unix)]
 use tokio::net::{UnixListener, UnixStream};
 
 #[cfg(unix)]
-use crate::error::IpcResult;
-
-#[cfg(unix)]
-use std::path::Path;
+use crate::{
+    auth::{PeerCredentials, PeerPolicy, authenticate_peer},
+    error::IpcResult,
+};
 
 #[cfg(unix)]
 #[derive(Debug)]
@@ -25,5 +28,17 @@ impl IpcListener {
         let (stream, _) = self.listener.accept().await?;
 
         Ok(stream)
+    }
+
+    /// Accepts an incoming Unix socket connection and verifies its OS peer credentials
+    /// against `policy` before returning the stream.
+    pub async fn accept_authenticated(
+        &self,
+        policy: &PeerPolicy,
+    ) -> IpcResult<(UnixStream, PeerCredentials)> {
+        let stream = self.accept().await?;
+        let credentials = authenticate_peer(&stream, policy)?;
+
+        Ok((stream, credentials))
     }
 }

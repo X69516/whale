@@ -11,6 +11,18 @@ use crate::{
 };
 
 pub fn encode(message: &ProtocolMessage) -> Result<Vec<u8>, ProtocolError> {
+    let body = encode_body(message)?;
+    let frame_length = body.len();
+
+    let mut output = Vec::with_capacity(FRAME_PREFIX_SIZE + frame_length);
+    output.extend_from_slice(&(frame_length as u32).to_be_bytes());
+    output.extend_from_slice(&body);
+
+    Ok(output)
+}
+
+/// Encodes a [`ProtocolMessage`] without the 4-byte outer length prefix.
+pub fn encode_body(message: &ProtocolMessage) -> Result<Vec<u8>, ProtocolError> {
     if message.payload.is_empty() {
         return Err(ProtocolError::EmptyPayload);
     }
@@ -23,10 +35,8 @@ pub fn encode(message: &ProtocolMessage) -> Result<Vec<u8>, ProtocolError> {
     }
 
     let frame_length = HEADER_SIZE + message.payload.len();
+    let mut output = Vec::with_capacity(frame_length);
 
-    let mut output = Vec::with_capacity(FRAME_PREFIX_SIZE + frame_length);
-
-    output.extend_from_slice(&(frame_length as u32).to_be_bytes());
     output.extend_from_slice(&MAGIC);
     output.extend_from_slice(&message.header.protocol_version.to_be_bytes());
     output.push(message.header.kind.as_u8());
@@ -55,7 +65,14 @@ pub fn decode(input: &[u8], supported_version: u16) -> Result<ProtocolMessage, P
         return Err(ProtocolError::TruncatedFrame);
     }
 
-    let frame = &input[FRAME_PREFIX_SIZE..];
+    decode_body(&input[FRAME_PREFIX_SIZE..], supported_version)
+}
+
+/// Decodes a [`ProtocolMessage`] from an unprefixed frame body (`MAGIC + header + payload`).
+pub fn decode_body(frame: &[u8], supported_version: u16) -> Result<ProtocolMessage, ProtocolError> {
+    if !(HEADER_SIZE + 1..=MAX_FRAME_SIZE).contains(&frame.len()) {
+        return Err(ProtocolError::TruncatedFrame);
+    }
 
     if frame[..4] != MAGIC {
         return Err(ProtocolError::InvalidMagic);

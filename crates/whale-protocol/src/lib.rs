@@ -13,11 +13,12 @@ pub use message::ProtocolMessage;
 
 pub mod codec;
 pub mod constants;
-
-pub use codec::{decode, encode};
 pub mod framing;
+pub mod validation;
 
+pub use codec::{decode, decode_body, encode, encode_body};
 pub use framing::FrameDecoder;
+pub use validation::MessageValidationPolicy;
 
 /// Current Whale protocol version.
 pub const PROTOCOL_VERSION: u16 = 1;

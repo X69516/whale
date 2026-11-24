@@ -12,3 +12,6 @@ thiserror.workspace = true
 
 whale-protocol = { path = "../whale-protocol" }
 
+[dev-dependencies]
+whale-core = { path = "../whale-core" }
+
