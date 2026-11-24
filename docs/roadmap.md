@@ -47,10 +47,10 @@
 - [x] Resource restrictions (`OsResourceLimits` applying POSIX `setrlimit` bounds)
 
 ## v0.8.0 — Zero Trust Integration
-- [ ] End-to-end authorization
-- [ ] Capability-based access
-- [ ] Security auditing
-- [ ] Isolation verification
+- [x] End-to-end authorization (`serverd` request pipeline using `whale-router`, `whale-policy`, and `whale-identity`)
+- [x] Capability-based access (`whale-router::Capability` and `CapabilitySet` per-route enforcement)
+- [x] Security auditing (`AuditRecorder` recording `AccessGranted` and `AccessDenied` decisions)
+- [x] Isolation verification (`whale-sandbox::verify_isolation` and `supervisord` process status checks)
 
 ## v0.9.0 — Hardening
 - [ ] Threat model

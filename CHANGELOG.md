@@ -17,7 +17,8 @@ All notable changes to Whale are documented here.
 - `whale-identity`: `ComponentIdentity`, `Subject`, `CredentialKind`, `CredentialMetadata`, and `IdentityError`.
 - `whale-policy`: Default-deny `PolicyEngine`, `PolicyRule`, `PolicyRequest`, `PolicyDecision`, and `AccessDenied`.
 - `whale-worker` & `whale-supervisor`: `WorkerId`, `WorkerSpec`, `WorkerHandle`, `ResourceBudget`, `ResourceUsage`, `WorkerRegistry`, and `WorkerSupervisor` integrated with `supervisord`.
-- `whale-sandbox`: `SandboxProfile`, `OsResourceLimits` (`setrlimit`), `CapabilityPolicy` (`PR_SET_NO_NEW_PRIVS`, `PR_SET_DUMPABLE`), `FilesystemPolicy`, `SeccompProfile`, and `ProcessIsolationStatus`.
+- `whale-sandbox`: `SandboxProfile`, `OsResourceLimits` (`setrlimit`), `CapabilityPolicy` (`PR_SET_NO_NEW_PRIVS`, `PR_SET_DUMPABLE`), `FilesystemPolicy`, `SeccompProfile`, `ProcessIsolationStatus`, and `verify_isolation`.
+- `whale-router`: Capability-aware Zero Trust `Router`, `Route`, `CapabilitySet`, and `AuditRecorder` integration wired into `serverd`.
 
 ### Changed
 - Removed obsolete/duplicate leftover source files across `whale-core`, `whale-config`, and `whale-protocol`.

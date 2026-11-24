@@ -18,8 +18,8 @@ Components:
 - TCP transport (`whale-tcp`) — implemented
 - TLS transport (`whale-tls`) — implemented (`TlsAcceptor`, TLS 1.2/1.3)
 - HTTP processing (`whale-http`) — implemented (HTTP/1.x parser, limits, response serializer)
-- Routing (`whale-router`) — planned
-- Request dispatch — planned
+- Routing & capability authorization (`whale-router`, `whale-policy`, `whale-audit`) — implemented (`Router`, `CapabilitySet`, `PolicyEngine`, `AuditRecorder`)
+- Request dispatch — implemented (`serverd` Zero Trust request pipeline)
 
 ## Control Plane
 
@@ -57,10 +57,7 @@ length-prefixed Unix domain socket framing, `SO_PEERCRED` peer authentication
 
 ## Current Implementation
 
-The workspace has completed milestones **v0.1.0 Foundation** through **v0.6.0 Worker Management**
-and most of **v0.7.0 Sandboxing** (`whale-core`, `whale-runtime`, `whale-config`, `whale-logging`,
-`whale-audit`, `whale-tcp`, `whale-http`, `whale-tls`, `whale-ipc`, `whale-protocol`,
-`whale-identity`, `whale-policy`, `whale-worker`, `whale-supervisor`, `whale-sandbox`).
-
-`whale-router` remains a stub pending integration, and kernel seccomp BPF filter installation
-remains pending under **v0.7.0**.
+The workspace has completed milestones **v0.1.0 Foundation** through **v0.8.0 Zero Trust Integration**
+across all 16 library crates and 3 applications (`serverd`, `supervisord`, `whale-cli`),
+with kernel seccomp BPF installation (v0.7.0) and **v0.9.0 Hardening** (threat model, fuzzing,
+failure testing, security review) remaining before **v1.0.0**.

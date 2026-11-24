@@ -42,29 +42,28 @@ Whale is organized as a Cargo workspace.
 | `whale-protocol` | Internal binary codec, streaming `FrameDecoder`, message validation policy | Implemented |
 | `whale-identity` | Component identities, subjects, and credential metadata | Implemented |
 | `whale-policy` | Default-deny Zero Trust authorization engine | Implemented |
-| `whale-router` | Request routing | Planned |
+| `whale-router` | Capability-aware Zero Trust HTTP router with policy & audit hooks | Implemented |
 | `whale-worker` | Worker specifications, lifecycle tracking, and resource budgets | Implemented |
 | `whale-supervisor` | Worker registry, supervision, restarts, and resource accounting | Implemented |
-| `whale-sandbox` | OS resource limits, capability/prctl hardening, FS policy, seccomp profiles | Implemented |
+| `whale-sandbox` | OS resource limits, capability/prctl hardening, FS policy, isolation verification | Implemented |
 
 ## Current status
 
-**Workspace version: 0.1.0** (Roadmap milestones completed through **v0.6.0 — Worker Management**, with **v0.7.0 — Sandboxing** primitives implemented)
+**Workspace version: 0.1.0** (Roadmap milestones completed through **v0.8.0 — Zero Trust Integration**, except kernel seccomp BPF filter installation under v0.7.0)
 
 Implemented:
 - Cargo workspace, CI checks (`rustfmt`, `clippy -D warnings`, tests), and application entrypoints (`serverd`, `supervisord`, `whale-cli`).
 - Core primitives, lifecycle state machine (`Initializing` → `Ready` → `Running` → `ShuttingDown` → `Stopped` / `Failed`), and `whale-runtime` component management.
 - Validated configuration (`WhaleConfig::from_env`) and unified structured logging (`whale-logging`).
 - Hardened TCP server (`whale-tcp`), strict HTTP/1.x parser with request limits and anti-smuggling checks (`whale-http`), and TLS 1.2/1.3 acceptor (`whale-tls`).
-- `serverd` HTTP request/response handling (`GET /`, `GET /health`, `HEAD`, bounded error responses).
-- `supervisord` audit event recording (`whale-audit`) and worker supervision (`whale-supervisor`, `whale-worker`).
+- Capability-aware Zero Trust routing (`whale-router`), default-deny authorization (`whale-policy`), and identity primitives (`whale-identity`).
+- `serverd` end-to-end Zero Trust HTTP request pipeline (`GET /`, `GET /health`, `/admin` protected, security decision auditing).
+- `supervisord` audit recording (`whale-audit`), worker supervision (`whale-supervisor`, `whale-worker`), and isolation verification (`whale-sandbox`).
 - IPC transport with `SO_PEERCRED` peer authentication (`whale-ipc`) and validated internal protocol framing (`whale-protocol`).
-- Component identity primitives (`whale-identity`) and default-deny authorization policy engine (`whale-policy`).
-- Worker management (`whale-worker`, `whale-supervisor`) and OS sandbox hardening (`whale-sandbox`: `setrlimit`, `PR_SET_NO_NEW_PRIVS`, `PR_SET_DUMPABLE`, filesystem allowlists, seccomp allowlist profiles).
 
 Not implemented yet:
-- Request routing (`whale-router`).
-- Kernel seccomp BPF filter installation and full end-to-end Zero Trust enforcement across planes.
+- Kernel seccomp BPF filter installation (under **v0.7.0**).
+- Threat model, fuzzing, failure testing, and security review (**v0.9.0 — Hardening** and **v1.0.0 — Stable Release**).
 
 ## Requirements
 
