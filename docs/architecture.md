@@ -57,7 +57,7 @@ length-prefixed Unix domain socket framing, `SO_PEERCRED` peer authentication
 
 ## Current Implementation
 
-The workspace has completed milestones **v0.1.0 Foundation** through **v0.9.0 Hardening**
+All **v0.1.0 Foundation** through **v1.0.0 Stable Release** milestones are implemented
 across all 16 library crates and 3 applications (`serverd`, `supervisord`, `whale-cli`),
-including [the threat model](threat-model.md) and security/fuzz/failure test suites.
-Kernel seccomp BPF installation (v0.7.0) and final security review remain before **v1.0.0**.
+backed by [the threat model](threat-model.md), [security review](security-review.md),
+and automated security/fuzz/failure test suites.

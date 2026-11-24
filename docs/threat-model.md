@@ -65,6 +65,5 @@ Whale is a security-oriented HTTP server split into two privilege-separated plan
 
 ## 4. Residual Risks & Tracked Gaps
 
-- **Kernel Seccomp BPF Installation (`v0.7.0`)**: `whale-sandbox::SeccompProfile` defines and validates the syscall allowlist model, and `verify_isolation` flags `seccomp_mode == 0` as non-compliant, but kernel `prctl(PR_SET_SECCOMP, SECCOMP_MODE_FILTER, ...)` installation is not yet wired in-kernel.
 - **Multi-process Worker Spawning**: `supervisord` and `serverd` currently operate as separate binaries without automated spawning of sandboxed child worker OS processes over IPC yet.
-- **Runtime TLS Listener Wiring**: `whale-tls::TlsAcceptor` is implemented and tested independently, pending direct configuration wiring in `serverd` (`WhaleConfig` TLS fields).
+- **Process-wide Sandbox Application**: `SandboxProfile::apply_process_restrictions` (including `seccompiler::apply_filter`) is ready for dedicated worker processes, and should be invoked at worker startup before spawning multi-threaded Tokio runtimes or untrusted request handling.

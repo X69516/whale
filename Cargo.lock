@@ -344,7 +344,7 @@ dependencies = [
 
 [[package]]
 name = "serverd"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "anyhow",
  "tokio",
@@ -410,7 +410,7 @@ checksum = "13c2bddecc57b384dee18652358fb23172facb8a2c51ccc10d74c157bdea3292"
 
 [[package]]
 name = "supervisord"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "anyhow",
  "tokio",
@@ -631,14 +631,14 @@ checksum = "ccf3ec651a847eb01de73ccad15eb7d99f80485de043efb2f370cd654f4ea44b"
 
 [[package]]
 name = "whale-audit"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "whale-core",
 ]
 
 [[package]]
 name = "whale-cli"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "whale-config",
  "whale-sandbox",
@@ -646,18 +646,18 @@ dependencies = [
 
 [[package]]
 name = "whale-config"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "whale-core",
 ]
 
 [[package]]
 name = "whale-core"
-version = "0.1.0"
+version = "1.0.0"
 
 [[package]]
 name = "whale-http"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "thiserror",
  "tokio",
@@ -665,7 +665,7 @@ dependencies = [
 
 [[package]]
 name = "whale-identity"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "thiserror",
  "whale-core",
@@ -673,7 +673,7 @@ dependencies = [
 
 [[package]]
 name = "whale-ipc"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "thiserror",
  "tokio",
@@ -683,7 +683,7 @@ dependencies = [
 
 [[package]]
 name = "whale-logging"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "tracing",
  "tracing-subscriber",
@@ -692,7 +692,7 @@ dependencies = [
 
 [[package]]
 name = "whale-policy"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "thiserror",
  "whale-core",
@@ -701,14 +701,14 @@ dependencies = [
 
 [[package]]
 name = "whale-protocol"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "whale-core",
 ]
 
 [[package]]
 name = "whale-router"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "thiserror",
  "whale-audit",
@@ -720,7 +720,7 @@ dependencies = [
 
 [[package]]
 name = "whale-runtime"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "thiserror",
  "tokio",
@@ -729,7 +729,7 @@ dependencies = [
 
 [[package]]
 name = "whale-sandbox"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "libc",
  "nix",
@@ -739,7 +739,7 @@ dependencies = [
 
 [[package]]
 name = "whale-supervisor"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "thiserror",
  "whale-config",
@@ -749,7 +749,7 @@ dependencies = [
 
 [[package]]
 name = "whale-tcp"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "tokio",
  "whale-protocol",
@@ -757,7 +757,7 @@ dependencies = [
 
 [[package]]
 name = "whale-tls"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "rcgen",
  "rustls",
@@ -769,7 +769,7 @@ dependencies = [
 
 [[package]]
 name = "whale-worker"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "thiserror",
  "tokio",

@@ -42,7 +42,7 @@
 ## v0.7.0 — Sandboxing
 - [x] OS-level isolation (`whale-sandbox::SandboxProfile` and `/proc/self/status` `ProcessIsolationStatus`)
 - [x] Linux capabilities (`CapabilityPolicy` with `PR_SET_NO_NEW_PRIVS` and `PR_SET_DUMPABLE` enforcement)
-- [ ] Seccomp (`SeccompProfile` allowlist model implemented; kernel BPF filter installation pending)
+- [x] Seccomp (`SeccompProfile` allowlist compilation and kernel BPF installation via `seccompiler`)
 - [x] Filesystem restrictions (`FilesystemPolicy` default-deny path allowlists and traversal protection)
 - [x] Resource restrictions (`OsResourceLimits` applying POSIX `setrlimit` bounds)
 
@@ -60,7 +60,7 @@
 - [x] Documentation (`README.md`, `CHANGELOG.md`, `docs/architecture.md`, `docs/threat-model.md`, `docs/roadmap.md`)
 
 ## v1.0.0 — Stable Release
-- [ ] Stable architecture
-- [ ] Complete documentation
-- [ ] Security review
-- [ ] Release
+- [x] Stable architecture ([docs/architecture.md](architecture.md))
+- [x] Complete documentation (`README.md`, `CHANGELOG.md`, `docs/threat-model.md`, `docs/security-review.md`, `docs/roadmap.md`)
+- [x] Security review ([docs/security-review.md](security-review.md))
+- [x] Release (`v1.0.0`)

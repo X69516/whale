@@ -49,22 +49,19 @@ Whale is organized as a Cargo workspace.
 
 ## Current status
 
-**Workspace version: 0.1.0** (Roadmap milestones completed through **v0.9.0 — Hardening**, except kernel seccomp BPF filter installation under v0.7.0)
+**Version: 1.0.0** (All roadmap milestones **v0.1.0 – v1.0.0** completed)
 
 Implemented:
 - Cargo workspace, CI checks (`rustfmt`, `clippy -D warnings`, tests), and application entrypoints (`serverd`, `supervisord`, `whale-cli` with `check-config` and `check-sandbox`).
 - Core primitives, lifecycle state machine (`Initializing` → `Ready` → `Running` → `ShuttingDown` → `Stopped` / `Failed`), and `whale-runtime` component management.
-- Validated configuration (`WhaleConfig::from_env`) and unified structured logging (`whale-logging`).
-- Hardened TCP server (`whale-tcp`), strict HTTP/1.x parser with request limits and anti-smuggling checks (`whale-http`), and TLS 1.2/1.3 acceptor (`whale-tls`).
+- Validated configuration (`WhaleConfig::from_env`, including optional TLS paths) and unified structured logging (`whale-logging`).
+- Hardened TCP server (`whale-tcp`), strict HTTP/1.x parser with request limits and anti-smuggling checks (`whale-http`), and TLS 1.2/1.3 acceptor (`whale-tls`) integrated into `serverd`.
 - Capability-aware Zero Trust routing (`whale-router`), default-deny authorization (`whale-policy`), and identity primitives (`whale-identity`).
 - `serverd` end-to-end Zero Trust HTTP request pipeline (`GET /`, `GET /health`, `/admin` protected, security decision auditing).
 - `supervisord` audit recording (`whale-audit`), worker supervision (`whale-supervisor`, `whale-worker`), and isolation verification (`whale-sandbox`).
 - IPC transport with `SO_PEERCRED` peer authentication (`whale-ipc`) and validated internal protocol framing (`whale-protocol`).
-- Threat model ([docs/threat-model.md](docs/threat-model.md)), deterministic parser fuzzing harnesses, security regression tests, and failure-mode tests.
-
-Not implemented yet:
-- Kernel seccomp BPF filter installation (under **v0.7.0**).
-- Final security review and release tagging (**v1.0.0 — Stable Release**).
+- OS sandbox hardening (`whale-sandbox`): `setrlimit`, `PR_SET_NO_NEW_PRIVS`, `PR_SET_DUMPABLE=0`, filesystem allowlists, and seccomp-BPF filter compilation/installation via `seccompiler`.
+- Threat model ([docs/threat-model.md](docs/threat-model.md)), security review ([docs/security-review.md](docs/security-review.md)), deterministic parser fuzzing harnesses, security regression tests, and failure-mode tests.
 
 ## Requirements
 
@@ -102,6 +99,8 @@ The runtime supports the following environment variables:
 |---|---|---|
 | `WHALE_LISTEN_ADDR` | `127.0.0.1:8080` | TCP socket address bound by `serverd` |
 | `WHALE_MAX_CONNECTIONS` | `1024` | Maximum concurrent TCP connections (`1..=100000`) |
+| `WHALE_TLS_CERT_PATH` | *(unset)* | Optional PEM certificate chain path to enable TLS in `serverd` |
+| `WHALE_TLS_KEY_PATH` | *(unset)* | Optional PEM private key path (required when `WHALE_TLS_CERT_PATH` is set) |
 | `WHALE_LOG_LEVEL` | `info` | Default log level (`trace`, `debug`, `info`, `warn`, `error`) |
 | `WHALE_LOG_FORMAT` | `pretty` | Log output format (`pretty`, `compact`, `json`) |
 | `RUST_LOG` | *(unset)* | Optional `tracing` filter directive overriding `WHALE_LOG_LEVEL` |
