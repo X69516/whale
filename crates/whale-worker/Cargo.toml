@@ -3,5 +3,9 @@ name = "whale-worker"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
+description = "Worker specifications, lifecycle tracking, and resource accounting for Whale"
 
 [dependencies]
+thiserror.workspace = true
+tokio.workspace = true
+whale-core = { path = "../whale-core" }

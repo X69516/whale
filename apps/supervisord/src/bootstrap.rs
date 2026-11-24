@@ -3,6 +3,8 @@ use whale_audit::{
 };
 use whale_config::WhaleConfig;
 use whale_core::{Component, ComponentId, LifecycleState};
+use whale_supervisor::WorkerSupervisor;
+use whale_worker::{ResourceBudget, WorkerId, WorkerRole, WorkerSpec};
 
 #[derive(Debug)]
 struct LogAuditSink;
@@ -34,7 +36,20 @@ pub async fn run(config: WhaleConfig) -> anyhow::Result<()> {
     let recorder = AuditRecorder::new(LogAuditSink);
     let source = AuditSource::new(component_id);
 
-    // 3. Start supervisor lifecycle.
+    // 3. Initialize worker supervisor.
+    let mut supervisor = WorkerSupervisor::new(supervisor_config.clone())?;
+    let worker_id = WorkerId::try_from(1_u64).map_err(anyhow::Error::msg)?;
+    let worker_spec = WorkerSpec::new(
+        worker_id,
+        "http-worker-1",
+        WorkerRole::Http,
+        ResourceBudget::default(),
+    )?;
+    supervisor.register(worker_spec)?;
+    supervisor.mark_ready(worker_id)?;
+    supervisor.start(worker_id)?;
+
+    // 4. Start supervisor lifecycle.
     component.transition(LifecycleState::Ready)?;
     component.transition(LifecycleState::Running)?;
 
@@ -46,6 +61,7 @@ pub async fn run(config: WhaleConfig) -> anyhow::Result<()> {
 
     tracing::info!(
         max_workers = supervisor_config.max_workers,
+        active_workers = supervisor.len(),
         "Supervisor ready"
     );
 
@@ -55,7 +71,8 @@ pub async fn run(config: WhaleConfig) -> anyhow::Result<()> {
     // 6. Begin graceful shutdown.
     component.transition(LifecycleState::ShuttingDown)?;
 
-    tracing::info!("Stopping managed workers");
+    let stopped_workers = supervisor.shutdown_all()?;
+    tracing::info!(stopped_workers, "Stopped managed workers");
 
     // 7. Complete lifecycle.
     component.transition(LifecycleState::Stopped)?;

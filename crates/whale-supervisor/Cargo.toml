@@ -3,5 +3,10 @@ name = "whale-supervisor"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
+description = "Worker supervision, registry, and resource accounting for Whale"
 
 [dependencies]
+thiserror.workspace = true
+whale-config = { path = "../whale-config" }
+whale-core = { path = "../whale-core" }
+whale-worker = { path = "../whale-worker" }

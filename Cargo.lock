@@ -382,6 +382,8 @@ dependencies = [
  "whale-config",
  "whale-core",
  "whale-logging",
+ "whale-supervisor",
+ "whale-worker",
 ]
 
 [[package]]
@@ -682,6 +684,12 @@ version = "0.1.0"
 [[package]]
 name = "whale-supervisor"
 version = "0.1.0"
+dependencies = [
+ "thiserror",
+ "whale-config",
+ "whale-core",
+ "whale-worker",
+]
 
 [[package]]
 name = "whale-tcp"
@@ -706,6 +714,11 @@ dependencies = [
 [[package]]
 name = "whale-worker"
 version = "0.1.0"
+dependencies = [
+ "thiserror",
+ "tokio",
+ "whale-core",
+]
 
 [[package]]
 name = "windows-link"
