@@ -22,11 +22,13 @@ impl SandboxProfile {
         Ok(())
     }
 
-    /// Applies privilege-escalation and OS resource limit restrictions to the current process.
+    /// Applies privilege-escalation, OS resource limit, and seccomp restrictions
+    /// to the current process.
     pub fn apply_process_restrictions(&self) -> Result<(), SandboxError> {
         self.validate()?;
         self.capabilities.apply()?;
         self.resources.apply()?;
+        self.seccomp.apply()?;
         Ok(())
     }
 }

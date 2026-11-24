@@ -58,6 +58,18 @@ mod tests {
         assert!(profile.is_syscall_allowed("write"));
         assert!(!profile.is_syscall_allowed("execve"));
         assert!(!profile.is_syscall_allowed("ptrace"));
+
+        #[cfg(target_os = "linux")]
+        {
+            let bpf = profile.compile_bpf().unwrap().unwrap();
+            assert!(!bpf.is_empty());
+
+            let bad = SeccompProfile::Allowlist {
+                default_action: SeccompAction::KillProcess,
+                allowed_syscalls: vec!["unknown_syscall".to_string()],
+            };
+            assert!(bad.compile_bpf().is_err());
+        }
     }
 
     #[test]
