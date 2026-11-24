@@ -633,6 +633,7 @@ version = "0.1.0"
 dependencies = [
  "thiserror",
  "tokio",
+ "whale-core",
  "whale-protocol",
 ]
 
@@ -648,6 +649,11 @@ dependencies = [
 [[package]]
 name = "whale-policy"
 version = "0.1.0"
+dependencies = [
+ "thiserror",
+ "whale-core",
+ "whale-identity",
+]
 
 [[package]]
 name = "whale-protocol"
