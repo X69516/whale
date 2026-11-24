@@ -76,3 +76,39 @@ impl ProcessIsolationStatus {
         })
     }
 }
+
+/// Result of comparing active OS isolation state against a [`SandboxProfile`].
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct IsolationReport {
+    pub compliant: bool,
+    pub violations: Vec<&'static str>,
+}
+
+/// Verifies whether `actual` process status satisfies the mandatory isolation
+/// expectations of `expected`.
+pub fn verify_isolation(
+    expected: &SandboxProfile,
+    actual: &ProcessIsolationStatus,
+) -> IsolationReport {
+    let mut violations = Vec::new();
+
+    if expected.capabilities.no_new_privs && !actual.no_new_privs {
+        violations.push("PR_SET_NO_NEW_PRIVS is not active");
+    }
+
+    if expected.capabilities.retained.is_empty()
+        && !actual.cap_eff.is_empty()
+        && actual.cap_eff.bytes().any(|b| b != b'0')
+    {
+        violations.push("effective capabilities are non-zero");
+    }
+
+    if !matches!(expected.seccomp, SeccompProfile::Disabled) && actual.seccomp_mode == 0 {
+        violations.push("seccomp filter mode is disabled");
+    }
+
+    IsolationReport {
+        compliant: violations.is_empty(),
+        violations,
+    }
+}

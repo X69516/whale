@@ -17,3 +17,6 @@ whale-config = { path = "../../crates/whale-config" }
 whale-core = { path = "../../crates/whale-core" }
 whale-audit = { path = "../../crates/whale-audit" }
 whale-logging = { path = "../../crates/whale-logging" }
+whale-identity = { path = "../../crates/whale-identity" }
+whale-policy = { path = "../../crates/whale-policy" }
+whale-router = { path = "../../crates/whale-router" }

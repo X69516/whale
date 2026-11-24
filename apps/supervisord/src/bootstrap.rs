@@ -3,6 +3,7 @@ use whale_audit::{
 };
 use whale_config::WhaleConfig;
 use whale_core::{Component, ComponentId, LifecycleState};
+use whale_sandbox::{ProcessIsolationStatus, SandboxProfile, verify_isolation};
 use whale_supervisor::WorkerSupervisor;
 use whale_worker::{ResourceBudget, WorkerId, WorkerRole, WorkerSpec};
 
@@ -64,6 +65,19 @@ pub async fn run(config: WhaleConfig) -> anyhow::Result<()> {
         active_workers = supervisor.len(),
         "Supervisor ready"
     );
+
+    #[cfg(target_os = "linux")]
+    {
+        let expected_profile = SandboxProfile::default();
+        if let Ok(status) = ProcessIsolationStatus::read_current() {
+            let report = verify_isolation(&expected_profile, &status);
+            tracing::info!(
+                compliant = report.compliant,
+                violations = ?report.violations,
+                "Checked current process sandbox isolation status"
+            );
+        }
+    }
 
     // 5. Wait for shutdown signal.
     crate::shutdown::wait_for_signal().await?;

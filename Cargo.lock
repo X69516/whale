@@ -344,7 +344,10 @@ dependencies = [
  "whale-config",
  "whale-core",
  "whale-http",
+ "whale-identity",
  "whale-logging",
+ "whale-policy",
+ "whale-router",
  "whale-tcp",
 ]
 
@@ -406,6 +409,7 @@ dependencies = [
  "whale-config",
  "whale-core",
  "whale-logging",
+ "whale-sandbox",
  "whale-supervisor",
  "whale-worker",
 ]
@@ -691,6 +695,14 @@ dependencies = [
 [[package]]
 name = "whale-router"
 version = "0.1.0"
+dependencies = [
+ "thiserror",
+ "whale-audit",
+ "whale-core",
+ "whale-http",
+ "whale-identity",
+ "whale-policy",
+]
 
 [[package]]
 name = "whale-runtime"

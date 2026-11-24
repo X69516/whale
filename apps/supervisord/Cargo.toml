@@ -16,3 +16,4 @@ whale-audit = { path = "../../crates/whale-audit" }
 whale-logging = { path = "../../crates/whale-logging" }
 whale-supervisor = { path = "../../crates/whale-supervisor" }
 whale-worker = { path = "../../crates/whale-worker" }
+whale-sandbox = { path = "../../crates/whale-sandbox" }

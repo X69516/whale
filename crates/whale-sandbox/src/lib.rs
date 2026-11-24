@@ -12,7 +12,7 @@ pub use capabilities::{CapabilityPolicy, LinuxCapability};
 pub use error::SandboxError;
 pub use fs::FilesystemPolicy;
 pub use limits::OsResourceLimits;
-pub use sandbox::{ProcessIsolationStatus, SandboxProfile};
+pub use sandbox::{IsolationReport, ProcessIsolationStatus, SandboxProfile, verify_isolation};
 pub use seccomp::{SeccompAction, SeccompProfile};
 
 #[cfg(test)]
@@ -68,6 +68,19 @@ mod tests {
         assert!(status.no_new_privs);
         assert_eq!(status.seccomp_mode, 2);
         assert_eq!(status.cap_eff, "0000000000000000");
+
+        let profile = SandboxProfile::default();
+        let report = verify_isolation(&profile, &status);
+        assert!(report.compliant);
+        assert!(report.violations.is_empty());
+
+        let unisolated = ProcessIsolationStatus::parse_proc_status(
+            "NoNewPrivs:\t0\nSeccomp:\t0\nCapEff:\t0000000000000001\n",
+        )
+        .unwrap();
+        let failed = verify_isolation(&profile, &unisolated);
+        assert!(!failed.compliant);
+        assert_eq!(failed.violations.len(), 3);
     }
 
     #[cfg(target_os = "linux")]

@@ -3,5 +3,12 @@ name = "whale-router"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
+description = "Zero Trust capability-aware HTTP router with policy and audit integration"
 
 [dependencies]
+thiserror.workspace = true
+whale-audit = { path = "../whale-audit" }
+whale-core = { path = "../whale-core" }
+whale-http = { path = "../whale-http" }
+whale-identity = { path = "../whale-identity" }
+whale-policy = { path = "../whale-policy" }
