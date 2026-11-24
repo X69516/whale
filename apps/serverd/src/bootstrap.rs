@@ -5,29 +5,28 @@ use whale_config::WhaleConfig;
 use whale_core::{Component, ComponentId, LifecycleState};
 use whale_tcp::{TcpLimits, TcpServer};
 
-pub async fn run() -> anyhow::Result<()> {
-    // 1. Load and validate the root configuration.
-    let config = WhaleConfig::new();
+pub async fn run(config: WhaleConfig) -> anyhow::Result<()> {
     config.validate()?;
 
     let server_config = &config.server;
 
-    // 2. Initialize the server component.
+    // 1. Initialize the server component.
     let component_id = ComponentId::try_from(1_u64).map_err(anyhow::Error::msg)?;
 
     let mut component = Component::new(component_id, "serverd");
 
-    // 3. Build TCP limits.
+    // 2. Build TCP limits.
     let limits = TcpLimits {
         max_connections: server_config.max_connections,
         connection_timeout: server_config.connection_timeout,
         shutdown_timeout: server_config.shutdown_timeout,
     };
 
-    // 4. Bind TCP listener.
+    // 3. Bind TCP listener.
     let server = TcpServer::bind(&server_config.listen_addr, limits).await?;
 
     component.transition(LifecycleState::Ready)?;
+    component.transition(LifecycleState::Running)?;
 
     tracing::info!(
         address = %server_config.listen_addr,

@@ -20,24 +20,23 @@ impl AuditSink for LogAuditSink {
     }
 }
 
-pub async fn run() -> anyhow::Result<()> {
-    // 1. Load and validate configuration.
-    let config = WhaleConfig::new();
+pub async fn run(config: WhaleConfig) -> anyhow::Result<()> {
     config.validate()?;
 
     let supervisor_config = &config.supervisor;
 
-    // 2. Initialize component identity.
+    // 1. Initialize component identity.
     let component_id = ComponentId::try_from(2_u64).map_err(anyhow::Error::msg)?;
 
     let mut component = Component::new(component_id, "supervisord");
 
-    // 3. Initialize audit recorder.
+    // 2. Initialize audit recorder.
     let recorder = AuditRecorder::new(LogAuditSink);
     let source = AuditSource::new(component_id);
 
-    // 4. Start supervisor lifecycle.
+    // 3. Start supervisor lifecycle.
     component.transition(LifecycleState::Ready)?;
+    component.transition(LifecycleState::Running)?;
 
     recorder.record(&AuditEvent::new(
         source,

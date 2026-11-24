@@ -1,0 +1,11 @@
+[package]
+name = "whale-logging"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Unified logging infrastructure for Whale"
+
+[dependencies]
+tracing.workspace = true
+tracing-subscriber.workspace = true
+whale-config = { path = "../whale-config" }

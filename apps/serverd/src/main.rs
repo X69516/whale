@@ -3,18 +3,23 @@ mod shutdown;
 
 use std::process::ExitCode;
 
-use tracing_subscriber::EnvFilter;
+use whale_config::WhaleConfig;
 
 #[tokio::main]
 async fn main() -> ExitCode {
-    let filter = EnvFilter::try_from_default_env().unwrap_or_else(|_| EnvFilter::new("info"));
+    let config = WhaleConfig::new();
 
-    if let Err(error) = tracing_subscriber::fmt().with_env_filter(filter).try_init() {
+    if let Err(error) = config.validate() {
+        eprintln!("serverd: invalid configuration: {error}");
+        return ExitCode::FAILURE;
+    }
+
+    if let Err(error) = whale_logging::init(&config.logging) {
         eprintln!("serverd: logging initialization failed: {error}");
         return ExitCode::FAILURE;
     }
 
-    match bootstrap::run().await {
+    match bootstrap::run(config).await {
         Ok(()) => ExitCode::SUCCESS,
         Err(error) => {
             tracing::error!(

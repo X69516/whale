@@ -10,7 +10,7 @@ license.workspace = true
 tokio.workspace = true
 anyhow.workspace = true
 tracing.workspace = true
-tracing-subscriber.workspace = true
 whale-config = { path = "../../crates/whale-config" }
 whale-core = { path = "../../crates/whale-core" }
 whale-audit = { path = "../../crates/whale-audit" }
+whale-logging = { path = "../../crates/whale-logging" }

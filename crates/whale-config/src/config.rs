@@ -1,13 +1,13 @@
-use crate::{error::ConfigError, server::ServerConfig, supervisor::SupervisorConfig};
+use crate::{
+    error::ConfigError, logging::LogConfig, server::ServerConfig, supervisor::SupervisorConfig,
+};
 
 /// Root configuration for the Whale runtime.
-///
-/// Contains configuration for all currently implemented
-/// runtime services.
 #[derive(Debug, Clone, Default)]
 pub struct WhaleConfig {
     pub server: ServerConfig,
     pub supervisor: SupervisorConfig,
+    pub logging: LogConfig,
 }
 
 impl WhaleConfig {
@@ -15,6 +15,7 @@ impl WhaleConfig {
     pub fn validate(&self) -> Result<(), ConfigError> {
         self.server.validate()?;
         self.supervisor.validate()?;
+        self.logging.validate()?;
 
         Ok(())
     }
@@ -58,6 +59,19 @@ mod tests {
             supervisor: SupervisorConfig {
                 max_workers: 0,
                 ..SupervisorConfig::default()
+            },
+            ..WhaleConfig::default()
+        };
+
+        assert!(config.validate().is_err());
+    }
+
+    #[test]
+    fn validates_logging_configuration() {
+        let config = WhaleConfig {
+            logging: LogConfig {
+                level: "verbose".to_string(),
+                ..LogConfig::default()
             },
             ..WhaleConfig::default()
         };
