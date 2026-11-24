@@ -49,10 +49,10 @@ Whale is organized as a Cargo workspace.
 
 ## Current status
 
-**Workspace version: 0.1.0** (Roadmap milestones completed through **v0.8.0 — Zero Trust Integration**, except kernel seccomp BPF filter installation under v0.7.0)
+**Workspace version: 0.1.0** (Roadmap milestones completed through **v0.9.0 — Hardening**, except kernel seccomp BPF filter installation under v0.7.0)
 
 Implemented:
-- Cargo workspace, CI checks (`rustfmt`, `clippy -D warnings`, tests), and application entrypoints (`serverd`, `supervisord`, `whale-cli`).
+- Cargo workspace, CI checks (`rustfmt`, `clippy -D warnings`, tests), and application entrypoints (`serverd`, `supervisord`, `whale-cli` with `check-config` and `check-sandbox`).
 - Core primitives, lifecycle state machine (`Initializing` → `Ready` → `Running` → `ShuttingDown` → `Stopped` / `Failed`), and `whale-runtime` component management.
 - Validated configuration (`WhaleConfig::from_env`) and unified structured logging (`whale-logging`).
 - Hardened TCP server (`whale-tcp`), strict HTTP/1.x parser with request limits and anti-smuggling checks (`whale-http`), and TLS 1.2/1.3 acceptor (`whale-tls`).
@@ -60,10 +60,11 @@ Implemented:
 - `serverd` end-to-end Zero Trust HTTP request pipeline (`GET /`, `GET /health`, `/admin` protected, security decision auditing).
 - `supervisord` audit recording (`whale-audit`), worker supervision (`whale-supervisor`, `whale-worker`), and isolation verification (`whale-sandbox`).
 - IPC transport with `SO_PEERCRED` peer authentication (`whale-ipc`) and validated internal protocol framing (`whale-protocol`).
+- Threat model ([docs/threat-model.md](docs/threat-model.md)), deterministic parser fuzzing harnesses, security regression tests, and failure-mode tests.
 
 Not implemented yet:
 - Kernel seccomp BPF filter installation (under **v0.7.0**).
-- Threat model, fuzzing, failure testing, and security review (**v0.9.0 — Hardening** and **v1.0.0 — Stable Release**).
+- Final security review and release tagging (**v1.0.0 — Stable Release**).
 
 ## Requirements
 

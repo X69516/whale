@@ -53,11 +53,11 @@
 - [x] Isolation verification (`whale-sandbox::verify_isolation` and `supervisord` process status checks)
 
 ## v0.9.0 — Hardening
-- [ ] Threat model
-- [ ] Security testing
-- [ ] Fuzzing
-- [ ] Failure testing
-- [ ] Documentation
+- [x] Threat model ([docs/threat-model.md](threat-model.md) STRIDE and trust-boundary analysis)
+- [x] Security testing (smuggling, CRLF injection, path traversal, capability & policy bypass, IPC peer auth tests)
+- [x] Fuzzing (deterministic corpus fuzzing harnesses for `whale-http` and `whale-protocol` decoders)
+- [x] Failure testing (truncated IPC frames, stalled timeouts, failing audit sinks, worker budget exhaustion)
+- [x] Documentation (`README.md`, `CHANGELOG.md`, `docs/architecture.md`, `docs/threat-model.md`, `docs/roadmap.md`)
 
 ## v1.0.0 — Stable Release
 - [ ] Stable architecture

@@ -19,6 +19,8 @@ All notable changes to Whale are documented here.
 - `whale-worker` & `whale-supervisor`: `WorkerId`, `WorkerSpec`, `WorkerHandle`, `ResourceBudget`, `ResourceUsage`, `WorkerRegistry`, and `WorkerSupervisor` integrated with `supervisord`.
 - `whale-sandbox`: `SandboxProfile`, `OsResourceLimits` (`setrlimit`), `CapabilityPolicy` (`PR_SET_NO_NEW_PRIVS`, `PR_SET_DUMPABLE`), `FilesystemPolicy`, `SeccompProfile`, `ProcessIsolationStatus`, and `verify_isolation`.
 - `whale-router`: Capability-aware Zero Trust `Router`, `Route`, `CapabilitySet`, and `AuditRecorder` integration wired into `serverd`.
+- `whale-cli`: Added `check-config` and `check-sandbox` diagnostic commands.
+- Hardening (`v0.9.0`): Added [docs/threat-model.md](docs/threat-model.md), deterministic fuzz-corpus tests (`whale-http`, `whale-protocol`), IPC failure tests (`whale-ipc`), and Zero Trust security tests (`whale-router`).
 
 ### Changed
 - Removed obsolete/duplicate leftover source files across `whale-core`, `whale-config`, and `whale-protocol`.
