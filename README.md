@@ -38,18 +38,18 @@ Whale is organized as a Cargo workspace.
 | `whale-tcp` | Hardened TCP listener, connection limits, timeouts, graceful shutdown | Implemented |
 | `whale-http` | Strict HTTP/1.x parser, request limits, response serializer | Implemented |
 | `whale-tls` | TLS 1.2/1.3 acceptor (`rustls`) with handshake timeouts | Implemented |
-| `whale-ipc` | Unix domain socket IPC transport and framed connections | Foundation |
-| `whale-protocol` | Internal binary message codec and streaming `FrameDecoder` | Foundation |
-| `whale-identity` | Component identities, subjects, and credential metadata | Foundation |
+| `whale-ipc` | Unix domain socket IPC transport, peer authentication, framed messaging | Implemented |
+| `whale-protocol` | Internal binary codec, streaming `FrameDecoder`, message validation policy | Implemented |
+| `whale-identity` | Component identities, subjects, and credential metadata | Implemented |
+| `whale-policy` | Default-deny Zero Trust authorization engine | Implemented |
 | `whale-router` | Request routing | Planned |
-| `whale-policy` | Default-deny authorization policies | Planned |
 | `whale-worker` | Worker execution | Planned |
 | `whale-supervisor` | Worker lifecycle supervision | Planned |
 | `whale-sandbox` | OS-level process isolation | Planned |
 
 ## Current status
 
-**Workspace version: 0.1.0** (Roadmap milestones completed through **v0.3.0 — Network Layer**)
+**Workspace version: 0.1.0** (Roadmap milestones completed through **v0.5.0 — Identity and Policy**)
 
 Implemented:
 - Cargo workspace, CI checks (`rustfmt`, `clippy -D warnings`, tests), and application entrypoints (`serverd`, `supervisord`, `whale-cli`).
@@ -57,12 +57,13 @@ Implemented:
 - Validated configuration (`WhaleConfig::from_env`) and unified structured logging (`whale-logging`).
 - Hardened TCP server (`whale-tcp`), strict HTTP/1.x parser with request limits and anti-smuggling checks (`whale-http`), and TLS 1.2/1.3 acceptor (`whale-tls`).
 - `serverd` HTTP request/response handling (`GET /`, `GET /health`, `HEAD`, bounded error responses) and `supervisord` audit event recording (`whale-audit`).
-- Initial IPC transport (`whale-ipc`), internal binary framing (`whale-protocol`), and component identity primitives (`whale-identity`).
+- IPC transport with `SO_PEERCRED` peer authentication (`whale-ipc`) and validated internal protocol framing (`whale-protocol`).
+- Component identity primitives (`whale-identity`) and default-deny authorization policy engine (`whale-policy`).
 
 Not implemented yet:
-- IPC message validation and peer authentication (`SO_PEERCRED`).
-- Default-deny policy engine (`whale-policy`) and request routing (`whale-router`).
+- Request routing (`whale-router`).
 - Worker supervision (`whale-supervisor`, `whale-worker`) and OS-level sandboxing (`whale-sandbox`).
+- End-to-end Zero Trust enforcement across data and control planes.
 
 ## Requirements
 

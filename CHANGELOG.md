@@ -13,8 +13,9 @@ All notable changes to Whale are documented here.
 - `whale-tcp`: Hardened `TcpLimits` (including `nodelay` and `shutdown_timeout` validation), `TcpConnection` stream access, and connection limit/timeout integration tests.
 - `whale-http`: Strict HTTP/1.x parser, `HttpLimits` enforcement, request-smuggling protections, `HttpResponse` serializer, and `serverd` HTTP request handling.
 - `whale-tls`: `TlsConfig`, `TlsVersion` (TLS 1.2/1.3), and `TlsAcceptor` built on `rustls` with bounded handshake timeouts.
-- `whale-ipc` & `whale-protocol`: Unix domain socket `IpcListener`, framed `IpcConnection`, `ProtocolMessage` binary codec, and streaming `FrameDecoder`.
+- `whale-ipc` & `whale-protocol`: Unix domain socket `IpcListener`, framed `IpcConnection`, `SO_PEERCRED` peer authentication (`PeerPolicy`, `authenticate_peer`), `ProtocolMessage` binary codec, streaming `FrameDecoder`, and `MessageValidationPolicy`.
 - `whale-identity`: `ComponentIdentity`, `Subject`, `CredentialKind`, `CredentialMetadata`, and `IdentityError`.
+- `whale-policy`: Default-deny `PolicyEngine`, `PolicyRule`, `PolicyRequest`, `PolicyDecision`, and `AccessDenied`.
 
 ### Changed
 - Removed obsolete/duplicate leftover source files across `whale-core`, `whale-config`, and `whale-protocol`.

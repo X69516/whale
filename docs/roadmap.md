@@ -25,14 +25,14 @@
 ## v0.4.0 — IPC
 - [x] IPC transport (`whale-ipc` Unix domain socket listener and length-prefixed framing)
 - [x] Internal protocol (`whale-protocol` message headers, kinds, binary codec, streaming `FrameDecoder`)
-- [ ] Message validation
-- [ ] Peer authentication
+- [x] Message validation (`whale-protocol::MessageValidationPolicy` and validated `IpcConnection` messaging)
+- [x] Peer authentication (`whale-ipc` `SO_PEERCRED` verification via `PeerPolicy` and `authenticate_peer`)
 
 ## v0.5.0 — Identity and Policy
 - [x] Component identity (`whale-identity` `ComponentIdentity`, `Subject`, `CredentialMetadata`)
-- [ ] Authorization engine
-- [ ] Default-deny policies
-- [ ] Policy evaluation
+- [x] Authorization engine (`whale-policy::PolicyEngine` with auditable `PolicyDecision` and `enforce`)
+- [x] Default-deny policies (fail-closed evaluation where explicit `Deny` overrides `Allow`)
+- [x] Policy evaluation (subject, action, resource, and credential matching)
 
 ## v0.6.0 — Worker Management
 - [ ] Worker lifecycle

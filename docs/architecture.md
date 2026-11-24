@@ -33,19 +33,17 @@ Components:
 - Core primitives and lifecycle state machine (`whale-core`, `whale-runtime`) — implemented
 - Configuration and logging (`whale-config`, `whale-logging`) — implemented
 - Audit (`whale-audit`) — implemented (`AuditRecorder`, `AuditSink`, `AuditEvent`)
-- Identity verification (`whale-identity`) — initial primitives implemented (`ComponentIdentity`, `Subject`, `CredentialMetadata`)
+- Identity verification (`whale-identity`) — implemented (`ComponentIdentity`, `Subject`, `CredentialMetadata`)
+- Policy engine (`whale-policy`) — implemented (`PolicyEngine` default-deny authorization)
 - Worker lifecycle & process management (`whale-supervisor`, `whale-worker`) — planned
 - Sandbox configuration (`whale-sandbox`) — planned
 
 ## Communication
 
 The applications are intended to communicate through
-a dedicated IPC mechanism (`whale-ipc` and `whale-protocol`), which currently
-provides length-prefixed Unix domain socket framing and a binary message codec
-with streaming `FrameDecoder`.
-
-IPC peer authentication and policy-enforced authorization (`whale-policy`) are
-planned as independent security requirements.
+a dedicated IPC mechanism (`whale-ipc` and `whale-protocol`), which provides
+length-prefixed Unix domain socket framing, `SO_PEERCRED` peer authentication
+(`PeerPolicy`), and `MessageValidationPolicy` enforcement over binary `ProtocolMessage` frames.
 
 ## Security Principles
 
@@ -59,9 +57,9 @@ planned as independent security requirements.
 
 ## Current Implementation
 
-The workspace has completed the **v0.2.0 Core Infrastructure** and **v0.3.0 Network Layer**
-milestones, along with initial foundations for **v0.4.0 IPC** (`whale-ipc`, `whale-protocol`)
-and **v0.5.0 Identity** (`whale-identity`).
+The workspace has completed milestones **v0.1.0 Foundation** through **v0.5.0 Identity and Policy**
+(`whale-core`, `whale-runtime`, `whale-config`, `whale-logging`, `whale-audit`,
+`whale-tcp`, `whale-http`, `whale-tls`, `whale-ipc`, `whale-protocol`, `whale-identity`, `whale-policy`).
 
-Planned crates (`whale-router`, `whale-policy`, `whale-worker`, `whale-supervisor`,
-`whale-sandbox`) remain stubs pending their respective roadmap milestones.
+Planned crates (`whale-router`, `whale-worker`, `whale-supervisor`, `whale-sandbox`)
+remain stubs pending **v0.6.0+** roadmap milestones.
