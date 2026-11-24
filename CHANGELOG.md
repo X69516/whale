@@ -16,6 +16,8 @@ All notable changes to Whale are documented here.
 - `whale-ipc` & `whale-protocol`: Unix domain socket `IpcListener`, framed `IpcConnection`, `SO_PEERCRED` peer authentication (`PeerPolicy`, `authenticate_peer`), `ProtocolMessage` binary codec, streaming `FrameDecoder`, and `MessageValidationPolicy`.
 - `whale-identity`: `ComponentIdentity`, `Subject`, `CredentialKind`, `CredentialMetadata`, and `IdentityError`.
 - `whale-policy`: Default-deny `PolicyEngine`, `PolicyRule`, `PolicyRequest`, `PolicyDecision`, and `AccessDenied`.
+- `whale-worker` & `whale-supervisor`: `WorkerId`, `WorkerSpec`, `WorkerHandle`, `ResourceBudget`, `ResourceUsage`, `WorkerRegistry`, and `WorkerSupervisor` integrated with `supervisord`.
+- `whale-sandbox`: `SandboxProfile`, `OsResourceLimits` (`setrlimit`), `CapabilityPolicy` (`PR_SET_NO_NEW_PRIVS`, `PR_SET_DUMPABLE`), `FilesystemPolicy`, `SeccompProfile`, and `ProcessIsolationStatus`.
 
 ### Changed
 - Removed obsolete/duplicate leftover source files across `whale-core`, `whale-config`, and `whale-protocol`.

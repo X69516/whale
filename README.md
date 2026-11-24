@@ -43,27 +43,28 @@ Whale is organized as a Cargo workspace.
 | `whale-identity` | Component identities, subjects, and credential metadata | Implemented |
 | `whale-policy` | Default-deny Zero Trust authorization engine | Implemented |
 | `whale-router` | Request routing | Planned |
-| `whale-worker` | Worker execution | Planned |
-| `whale-supervisor` | Worker lifecycle supervision | Planned |
-| `whale-sandbox` | OS-level process isolation | Planned |
+| `whale-worker` | Worker specifications, lifecycle tracking, and resource budgets | Implemented |
+| `whale-supervisor` | Worker registry, supervision, restarts, and resource accounting | Implemented |
+| `whale-sandbox` | OS resource limits, capability/prctl hardening, FS policy, seccomp profiles | Implemented |
 
 ## Current status
 
-**Workspace version: 0.1.0** (Roadmap milestones completed through **v0.5.0 — Identity and Policy**)
+**Workspace version: 0.1.0** (Roadmap milestones completed through **v0.6.0 — Worker Management**, with **v0.7.0 — Sandboxing** primitives implemented)
 
 Implemented:
 - Cargo workspace, CI checks (`rustfmt`, `clippy -D warnings`, tests), and application entrypoints (`serverd`, `supervisord`, `whale-cli`).
 - Core primitives, lifecycle state machine (`Initializing` → `Ready` → `Running` → `ShuttingDown` → `Stopped` / `Failed`), and `whale-runtime` component management.
 - Validated configuration (`WhaleConfig::from_env`) and unified structured logging (`whale-logging`).
 - Hardened TCP server (`whale-tcp`), strict HTTP/1.x parser with request limits and anti-smuggling checks (`whale-http`), and TLS 1.2/1.3 acceptor (`whale-tls`).
-- `serverd` HTTP request/response handling (`GET /`, `GET /health`, `HEAD`, bounded error responses) and `supervisord` audit event recording (`whale-audit`).
+- `serverd` HTTP request/response handling (`GET /`, `GET /health`, `HEAD`, bounded error responses).
+- `supervisord` audit event recording (`whale-audit`) and worker supervision (`whale-supervisor`, `whale-worker`).
 - IPC transport with `SO_PEERCRED` peer authentication (`whale-ipc`) and validated internal protocol framing (`whale-protocol`).
 - Component identity primitives (`whale-identity`) and default-deny authorization policy engine (`whale-policy`).
+- Worker management (`whale-worker`, `whale-supervisor`) and OS sandbox hardening (`whale-sandbox`: `setrlimit`, `PR_SET_NO_NEW_PRIVS`, `PR_SET_DUMPABLE`, filesystem allowlists, seccomp allowlist profiles).
 
 Not implemented yet:
 - Request routing (`whale-router`).
-- Worker supervision (`whale-supervisor`, `whale-worker`) and OS-level sandboxing (`whale-sandbox`).
-- End-to-end Zero Trust enforcement across data and control planes.
+- Kernel seccomp BPF filter installation and full end-to-end Zero Trust enforcement across planes.
 
 ## Requirements
 

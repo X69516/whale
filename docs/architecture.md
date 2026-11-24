@@ -35,8 +35,8 @@ Components:
 - Audit (`whale-audit`) — implemented (`AuditRecorder`, `AuditSink`, `AuditEvent`)
 - Identity verification (`whale-identity`) — implemented (`ComponentIdentity`, `Subject`, `CredentialMetadata`)
 - Policy engine (`whale-policy`) — implemented (`PolicyEngine` default-deny authorization)
-- Worker lifecycle & process management (`whale-supervisor`, `whale-worker`) — planned
-- Sandbox configuration (`whale-sandbox`) — planned
+- Worker lifecycle & process management (`whale-supervisor`, `whale-worker`) — implemented (`WorkerSupervisor`, `WorkerRegistry`, `WorkerHandle`, `ResourceBudget` / `ResourceUsage`)
+- Sandbox configuration (`whale-sandbox`) — implemented (`SandboxProfile`, `OsResourceLimits`, `CapabilityPolicy`, `FilesystemPolicy`, `SeccompProfile`)
 
 ## Communication
 
@@ -57,9 +57,10 @@ length-prefixed Unix domain socket framing, `SO_PEERCRED` peer authentication
 
 ## Current Implementation
 
-The workspace has completed milestones **v0.1.0 Foundation** through **v0.5.0 Identity and Policy**
-(`whale-core`, `whale-runtime`, `whale-config`, `whale-logging`, `whale-audit`,
-`whale-tcp`, `whale-http`, `whale-tls`, `whale-ipc`, `whale-protocol`, `whale-identity`, `whale-policy`).
+The workspace has completed milestones **v0.1.0 Foundation** through **v0.6.0 Worker Management**
+and most of **v0.7.0 Sandboxing** (`whale-core`, `whale-runtime`, `whale-config`, `whale-logging`,
+`whale-audit`, `whale-tcp`, `whale-http`, `whale-tls`, `whale-ipc`, `whale-protocol`,
+`whale-identity`, `whale-policy`, `whale-worker`, `whale-supervisor`, `whale-sandbox`).
 
-Planned crates (`whale-router`, `whale-worker`, `whale-supervisor`, `whale-sandbox`)
-remain stubs pending **v0.6.0+** roadmap milestones.
+`whale-router` remains a stub pending integration, and kernel seccomp BPF filter installation
+remains pending under **v0.7.0**.

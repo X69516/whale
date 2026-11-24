@@ -35,16 +35,16 @@
 - [x] Policy evaluation (subject, action, resource, and credential matching)
 
 ## v0.6.0 — Worker Management
-- [ ] Worker lifecycle
-- [ ] Worker registry
-- [ ] Resource accounting
+- [x] Worker lifecycle (`whale-worker::WorkerHandle`, `WorkerSpec`, restart tracking)
+- [x] Worker registry (`whale-supervisor::WorkerRegistry` and `WorkerSupervisor` capacity enforcement)
+- [x] Resource accounting (`ResourceBudget`, `ResourceUsage`, aggregate usage, budget-exceeded enforcement)
 
 ## v0.7.0 — Sandboxing
-- [ ] OS-level isolation
-- [ ] Linux capabilities
-- [ ] Seccomp
-- [ ] Filesystem restrictions
-- [ ] Resource restrictions
+- [x] OS-level isolation (`whale-sandbox::SandboxProfile` and `/proc/self/status` `ProcessIsolationStatus`)
+- [x] Linux capabilities (`CapabilityPolicy` with `PR_SET_NO_NEW_PRIVS` and `PR_SET_DUMPABLE` enforcement)
+- [ ] Seccomp (`SeccompProfile` allowlist model implemented; kernel BPF filter installation pending)
+- [x] Filesystem restrictions (`FilesystemPolicy` default-deny path allowlists and traversal protection)
+- [x] Resource restrictions (`OsResourceLimits` applying POSIX `setrlimit` bounds)
 
 ## v0.8.0 — Zero Trust Integration
 - [ ] End-to-end authorization
