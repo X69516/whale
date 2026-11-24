@@ -3,5 +3,9 @@ name = "whale-policy"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
+description = "Default-deny Zero Trust authorization engine for Whale"
 
 [dependencies]
+thiserror.workspace = true
+whale-core = { path = "../whale-core" }
+whale-identity = { path = "../whale-identity" }
