@@ -24,6 +24,16 @@ impl TcpConnection {
         self.peer
     }
 
+    /// Returns a mutable reference to the underlying TCP stream.
+    pub fn stream_mut(&mut self) -> &mut TcpStream {
+        &mut self.stream
+    }
+
+    /// Consumes the wrapper and returns the underlying TCP stream.
+    pub fn into_stream(self) -> TcpStream {
+        self.stream
+    }
+
     pub async fn read_message(
         &mut self,
         decoder: &mut FrameDecoder,

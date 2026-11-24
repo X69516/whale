@@ -20,6 +20,7 @@ pub async fn run(config: WhaleConfig) -> anyhow::Result<()> {
         max_connections: server_config.max_connections,
         connection_timeout: server_config.connection_timeout,
         shutdown_timeout: server_config.shutdown_timeout,
+        ..TcpLimits::default()
     };
 
     // 3. Bind TCP listener.

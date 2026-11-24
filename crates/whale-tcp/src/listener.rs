@@ -72,6 +72,8 @@ impl TcpServer {
                         }
                     };
 
+                    let _ = stream.set_nodelay(self.limits.nodelay);
+
                     let connection = TcpConnection::new(
                         stream,
                         peer,
