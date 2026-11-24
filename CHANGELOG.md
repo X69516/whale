@@ -1,28 +1,31 @@
-
 # Changelog
 
 All notable changes to Whale are documented here.
+
+## [Unreleased]
+
+### Added
+- `whale-core`: `ComponentId`, `WhaleError` / `ErrorCode`, `Component`, `ComponentLifecycle`, and `LifecycleState` (including `Running`).
+- `whale-runtime`: `ComponentRegistry`, `ComponentManager`, `LifecycleHooks`, and `ManagedComponent` integrated into the workspace.
+- `whale-config`: Validated `WhaleConfig`, `ServerConfig`, `SupervisorConfig`, `LogConfig`, `LogFormat`, and `WhaleConfig::from_env` overrides.
+- `whale-logging`: Unified `tracing` initialization supporting `pretty`, `compact`, and `json` formats, wired into `serverd` and `supervisord`.
+- `whale-audit`: `AuditEvent`, `AuditSeverity`, `AuditSource`, `AuditSink`, and `AuditRecorder`.
+- `whale-tcp`: Hardened `TcpLimits` (including `nodelay` and `shutdown_timeout` validation), `TcpConnection` stream access, and connection limit/timeout integration tests.
+- `whale-http`: Strict HTTP/1.x parser, `HttpLimits` enforcement, request-smuggling protections, `HttpResponse` serializer, and `serverd` HTTP request handling.
+- `whale-tls`: `TlsConfig`, `TlsVersion` (TLS 1.2/1.3), and `TlsAcceptor` built on `rustls` with bounded handshake timeouts.
+- `whale-ipc` & `whale-protocol`: Unix domain socket `IpcListener`, framed `IpcConnection`, `ProtocolMessage` binary codec, and streaming `FrameDecoder`.
+- `whale-identity`: `ComponentIdentity`, `Subject`, `CredentialKind`, `CredentialMetadata`, and `IdentityError`.
+
+### Changed
+- Removed obsolete/duplicate leftover source files across `whale-core`, `whale-config`, and `whale-protocol`.
+- Updated [docs/roadmap.md](docs/roadmap.md), [docs/architecture.md](docs/architecture.md), and [README.md](README.md) to reflect current implementation status.
 
 ## [0.1.0] - 2026-11-19
 
 ### Added
 - Initial Cargo workspace.
-- Separate serverd and supervisord applications.
-- Initial whale-cli application.
-- Basic TCP server implementation.
-- TCP connection limits.
-- Connection timeout.
-- Graceful TCP server shutdown.
-- Signal handling.
-- Structured logging.
-- Initial crate structure.
-- Project documentation.
-
-### Not implemented
-- HTTP protocol handling.
-- TLS.
-- IPC.
-- Zero Trust enforcement.
-- OS-level sandboxing.
-- Worker management.
-
+- Separate `serverd` and `supervisord` applications.
+- Initial `whale-cli` application.
+- Basic TCP server implementation with connection limits, timeouts, and graceful shutdown.
+- Signal handling and structured logging.
+- Initial crate structure and project documentation.

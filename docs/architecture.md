@@ -1,4 +1,3 @@
-
 # Whale Architecture
 
 ## Overview
@@ -13,14 +12,14 @@ The architecture consists of two primary planes.
 The data plane is responsible for handling external traffic.
 
 Primary application:
-- serverd
+- `serverd`
 
-Planned components:
-- TCP transport
-- TLS
-- HTTP processing
-- Routing
-- Request dispatch
+Components:
+- TCP transport (`whale-tcp`) — implemented
+- TLS transport (`whale-tls`) — implemented (`TlsAcceptor`, TLS 1.2/1.3)
+- HTTP processing (`whale-http`) — implemented (HTTP/1.x parser, limits, response serializer)
+- Routing (`whale-router`) — planned
+- Request dispatch — planned
 
 ## Control Plane
 
@@ -28,22 +27,25 @@ The control plane is responsible for managing execution
 and system resources.
 
 Primary application:
-- supervisord
+- `supervisord`
 
-Planned components:
-- Worker lifecycle
-- Process management
-- Sandbox configuration
-- Identity verification
-- Audit
+Components:
+- Core primitives and lifecycle state machine (`whale-core`, `whale-runtime`) — implemented
+- Configuration and logging (`whale-config`, `whale-logging`) — implemented
+- Audit (`whale-audit`) — implemented (`AuditRecorder`, `AuditSink`, `AuditEvent`)
+- Identity verification (`whale-identity`) — initial primitives implemented (`ComponentIdentity`, `Subject`, `CredentialMetadata`)
+- Worker lifecycle & process management (`whale-supervisor`, `whale-worker`) — planned
+- Sandbox configuration (`whale-sandbox`) — planned
 
 ## Communication
 
 The applications are intended to communicate through
-a dedicated IPC mechanism.
+a dedicated IPC mechanism (`whale-ipc` and `whale-protocol`), which currently
+provides length-prefixed Unix domain socket framing and a binary message codec
+with streaming `FrameDecoder`.
 
-IPC authentication and authorization are planned
-as independent security requirements.
+IPC peer authentication and policy-enforced authorization (`whale-policy`) are
+planned as independent security requirements.
 
 ## Security Principles
 
@@ -57,9 +59,9 @@ as independent security requirements.
 
 ## Current Implementation
 
-Version 0.1.0 implements only the initial workspace,
-application entrypoints and basic TCP lifecycle.
+The workspace has completed the **v0.2.0 Core Infrastructure** and **v0.3.0 Network Layer**
+milestones, along with initial foundations for **v0.4.0 IPC** (`whale-ipc`, `whale-protocol`)
+and **v0.5.0 Identity** (`whale-identity`).
 
-The architecture described above is the intended
-design, not a claim that all components already exist.
-
+Planned crates (`whale-router`, `whale-policy`, `whale-worker`, `whale-supervisor`,
+`whale-sandbox`) remain stubs pending their respective roadmap milestones.

@@ -1,4 +1,3 @@
-
 # Whale Roadmap
 
 ## v0.1.0 — Foundation
@@ -11,26 +10,26 @@
 - [x] Graceful shutdown
 
 ## v0.2.0 — Core Infrastructure
-- [ ] Configuration management
-- [ ] Shared error types
-- [ ] Core abstractions
-- [ ] Improved logging
-- [ ] Application lifecycle states
+- [x] Configuration management (`whale-config` validation and environment overrides)
+- [x] Shared error types (`whale-core::WhaleError` / `ErrorCode`, `ConfigError` / `ConfigErrorCode`)
+- [x] Core abstractions (`whale-core` primitives and `whale-runtime` component registry/manager/hooks)
+- [x] Improved logging (`whale-logging` with `Pretty`, `Compact`, and `Json` formatters)
+- [x] Application lifecycle states (`Initializing`, `Ready`, `Running`, `ShuttingDown`, `Stopped`, `Failed`)
 
 ## v0.3.0 — Network Layer
-- [ ] TCP hardening
-- [ ] HTTP parsing
-- [ ] Request limits
-- [ ] TLS support
+- [x] TCP hardening (`whale-tcp` connection limits, timeouts, `TCP_NODELAY`, graceful shutdown)
+- [x] HTTP parsing (`whale-http` strict HTTP/1.x parser, smuggling checks, response serializer, `serverd` integration)
+- [x] Request limits (`whale-http::HttpLimits` for request line, headers, header count, body size, timeout)
+- [x] TLS support (`whale-tls` TLS 1.2/1.3 acceptor via `rustls` with handshake timeouts)
 
 ## v0.4.0 — IPC
-- [ ] IPC transport
-- [ ] Internal protocol
+- [x] IPC transport (`whale-ipc` Unix domain socket listener and length-prefixed framing)
+- [x] Internal protocol (`whale-protocol` message headers, kinds, binary codec, streaming `FrameDecoder`)
 - [ ] Message validation
 - [ ] Peer authentication
 
 ## v0.5.0 — Identity and Policy
-- [ ] Component identity
+- [x] Component identity (`whale-identity` `ComponentIdentity`, `Subject`, `CredentialMetadata`)
 - [ ] Authorization engine
 - [ ] Default-deny policies
 - [ ] Policy evaluation
@@ -65,4 +64,3 @@
 - [ ] Complete documentation
 - [ ] Security review
 - [ ] Release
-
