@@ -7,6 +7,7 @@ use crate::{WhaleError, WhaleResult};
 pub enum LifecycleState {
     Initializing,
     Ready,
+    Running,
     ShuttingDown,
     Stopped,
     Failed,
@@ -22,8 +23,11 @@ impl LifecycleState {
             (Initializing, Ready)
                 | (Initializing, Failed)
                 | (Initializing, ShuttingDown)
+                | (Ready, Running)
                 | (Ready, ShuttingDown)
                 | (Ready, Failed)
+                | (Running, ShuttingDown)
+                | (Running, Failed)
                 | (ShuttingDown, Stopped)
                 | (ShuttingDown, Failed)
         )
@@ -39,6 +43,7 @@ impl LifecycleState {
         match self {
             Self::Initializing => "initializing",
             Self::Ready => "ready",
+            Self::Running => "running",
             Self::ShuttingDown => "shutting_down",
             Self::Stopped => "stopped",
             Self::Failed => "failed",
@@ -122,6 +127,12 @@ mod tests {
         assert!(
             lifecycle
                 .transition("serverd", LifecycleState::Ready)
+                .is_ok()
+        );
+
+        assert!(
+            lifecycle
+                .transition("serverd", LifecycleState::Running)
                 .is_ok()
         );
 
@@ -214,9 +225,31 @@ mod tests {
     }
 
     #[test]
+    fn allows_failure_while_running() {
+        let mut lifecycle = ComponentLifecycle::new();
+
+        lifecycle
+            .transition("serverd", LifecycleState::Ready)
+            .unwrap();
+
+        lifecycle
+            .transition("serverd", LifecycleState::Running)
+            .unwrap();
+
+        assert!(
+            lifecycle
+                .transition("serverd", LifecycleState::Failed)
+                .is_ok()
+        );
+
+        assert!(lifecycle.is_terminal());
+    }
+
+    #[test]
     fn state_has_stable_string_representation() {
         assert_eq!(LifecycleState::Initializing.as_str(), "initializing");
         assert_eq!(LifecycleState::Ready.as_str(), "ready");
+        assert_eq!(LifecycleState::Running.as_str(), "running");
         assert_eq!(LifecycleState::ShuttingDown.as_str(), "shutting_down");
         assert_eq!(LifecycleState::Stopped.as_str(), "stopped");
         assert_eq!(LifecycleState::Failed.as_str(), "failed");

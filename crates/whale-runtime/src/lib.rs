@@ -1,5 +1,3 @@
-
-
 #![forbid(unsafe_code)]
 #![deny(missing_debug_implementations)]
 
@@ -14,4 +12,3 @@ pub use lifecycle::{LifecycleFuture, LifecycleHooks};
 pub use managed::ManagedComponent;
 pub use manager::{ComponentManager, ManagerError};
 pub use registry::{ComponentRegistry, RegistryError};
-

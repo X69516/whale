@@ -1,11 +1,9 @@
-
 use std::{future::Future, pin::Pin};
 
 use whale_core::WhaleResult;
 
 /// Boxed future returned by lifecycle hooks.
-pub type LifecycleFuture<'a> =
-    Pin<Box<dyn Future<Output = WhaleResult<()>> + Send + 'a>>;
+pub type LifecycleFuture<'a> = Pin<Box<dyn Future<Output = WhaleResult<()>> + Send + 'a>>;
 
 /// Defines asynchronous lifecycle operations for a component.
 pub trait LifecycleHooks: Send {
@@ -18,4 +16,3 @@ pub trait LifecycleHooks: Send {
     /// Stop component execution.
     fn shutdown(&mut self) -> LifecycleFuture<'_>;
 }
-

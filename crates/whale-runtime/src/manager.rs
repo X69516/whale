@@ -1,4 +1,3 @@
-
 use whale_core::{ComponentId, LifecycleState};
 
 use crate::{
@@ -18,10 +17,7 @@ impl ComponentManager {
     }
 
     /// Registers a new component.
-    pub fn register(
-        &mut self,
-        component: Component,
-    ) -> Result<(), ManagerError> {
+    pub fn register(&mut self, component: Component) -> Result<(), ManagerError> {
         self.registry.register(component)?;
         Ok(())
     }
@@ -32,10 +28,7 @@ impl ComponentManager {
     }
 
     /// Returns the current lifecycle state of a component.
-    pub fn state(
-        &self,
-        id: ComponentId,
-    ) -> Result<LifecycleState, ManagerError> {
+    pub fn state(&self, id: ComponentId) -> Result<LifecycleState, ManagerError> {
         self.registry
             .get(id)
             .map(Component::state)
@@ -59,10 +52,7 @@ impl ComponentManager {
     }
 
     /// Removes a component from the registry.
-    pub fn unregister(
-        &mut self,
-        id: ComponentId,
-    ) -> Result<Component, ManagerError> {
+    pub fn unregister(&mut self, id: ComponentId) -> Result<Component, ManagerError> {
         self.registry
             .unregister(id)
             .ok_or(ManagerError::ComponentNotFound(id))
@@ -89,18 +79,13 @@ pub enum ManagerError {
     Lifecycle(#[from] whale_core::WhaleError),
 }
 
-
-
 #[cfg(test)]
 mod tests {
     use super::*;
     use std::num::NonZeroU64;
 
     fn component(id: u64, name: &str) -> Component {
-        Component::new(
-            ComponentId::new(NonZeroU64::new(id).unwrap()),
-            name,
-        )
+        Component::new(ComponentId::new(NonZeroU64::new(id).unwrap()), name)
     }
 
     fn component_id(id: u64) -> ComponentId {
@@ -153,9 +138,7 @@ mod tests {
 
         assert!(matches!(
             manager.register(component(1, "worker")),
-            Err(ManagerError::Registry(
-                RegistryError::AlreadyRegistered(_)
-            ))
+            Err(ManagerError::Registry(RegistryError::AlreadyRegistered(_)))
         ));
     }
 
@@ -171,4 +154,3 @@ mod tests {
         assert!(manager.is_empty());
     }
 }
-

@@ -1,4 +1,3 @@
-
 use std::collections::HashMap;
 
 use whale_core::ComponentId;
@@ -15,10 +14,7 @@ impl ComponentRegistry {
         Self::default()
     }
 
-    pub fn register(
-        &mut self,
-        component: Component,
-    ) -> Result<(), RegistryError> {
+    pub fn register(&mut self, component: Component) -> Result<(), RegistryError> {
         let id = component.id();
 
         if self.components.contains_key(&id) {
@@ -57,3 +53,45 @@ pub enum RegistryError {
     AlreadyRegistered(ComponentId),
 }
 
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::num::NonZeroU64;
+
+    fn component(id: u64, name: &str) -> Component {
+        Component::new(ComponentId::new(NonZeroU64::new(id).unwrap()), name)
+    }
+
+    #[test]
+    fn registers_component() {
+        let mut registry = ComponentRegistry::new();
+
+        registry.register(component(1, "server")).unwrap();
+
+        assert_eq!(registry.len(), 1);
+    }
+
+    #[test]
+    fn rejects_duplicate_ids() {
+        let mut registry = ComponentRegistry::new();
+
+        registry.register(component(1, "server")).unwrap();
+
+        let result = registry.register(component(1, "worker"));
+
+        assert!(matches!(result, Err(RegistryError::AlreadyRegistered(_))));
+    }
+
+    #[test]
+    fn unregisters_component() {
+        let mut registry = ComponentRegistry::new();
+
+        let component = component(1, "server");
+        let id = component.id();
+
+        registry.register(component).unwrap();
+
+        assert!(registry.unregister(id).is_some());
+        assert!(registry.is_empty());
+    }
+}
